@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "Sidebar names and permanent delete",
+    "description": "Restyle chat and project names in the workspace sidebar, and permanently erase chats or projects together with every chat inside them."
+  }
+}

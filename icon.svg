@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Sidebar names and permanent delete">
+  <rect width="64" height="64" rx="14" fill="#247bbf"/>
+  <text x="13" y="41" font-family="Segoe UI, Arial, sans-serif" font-size="27" font-weight="600" fill="#ffffff">A</text>
+  <path d="M35 25h15M39.5 25v-3.2h5V25M37 25l1.3 19h9.4L49 25M41.8 30v9.5M45.7 30v9.5"
+        fill="none" stroke="#ffffff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

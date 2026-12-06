@@ -1,0 +1,5 @@
+# Bundle patch: one Host row for the permanent-delete command; the browser half
+# is declared by package.json `dsh.client`.
+- insert:
+    - id: bnv-workspace
+      name: '@bnviking/dsh-bnv-workspace'

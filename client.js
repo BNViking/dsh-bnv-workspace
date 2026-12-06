@@ -1,0 +1,1268 @@
+/**
+ * Browser half: per-row icons, permanent deletion, and one Settings section
+ * with the shared label styling for every chat and every project. All visible
+ * text comes from this package's `bnv-workspace` locale namespace: Russian
+ * when the active locale is Russian, English for every other language (the
+ * locale service falls back through the active language chain to English).
+ */
+window.__ModuleLoader__.load({
+  id: '@bnviking/dsh-bnv-workspace',
+  factory(require) {
+    const React = require('react')
+    const h = React.createElement
+
+    const STYLE_KEY = 'dsh.bnv-workspace.styles.v2'
+    const ICON_KEY = 'dsh.bnv-workspace.icons.v1'
+    const COLOR_KEY = 'dsh.bnv-workspace.item-colors.v1'
+    const TOPBAR_KEY = 'dsh.bnv-workspace.general.v2'
+    const DEFAULTS = Object.freeze({
+      case: 'none', font: 'none', weight: 'none', color: 'none', colorCustom: '#c7c9d1', size: '100', tracking: 'none',
+    })
+    const SIZE_OPTIONS = [60, 70, 80, 90, 100, 110, 120, 130].map(value => [String(value), `${value}%`])
+    const FAMILY_PREFIX = 'family:'
+    const FONT_FALLBACK = [
+      'Arial', 'Times New Roman', 'Georgia', 'Verdana', 'Tahoma', 'Trebuchet MS',
+      'Segoe UI', 'Calibri', 'Courier New', 'Helvetica', 'Garamond', 'Palatino Linotype',
+    ]
+    const GROUPS = [
+      { key: 'case', label: 'group.case', options: [['none', 'opt.case.default'], ['upper', 'opt.case.upper'], ['lower', 'opt.case.lower'], ['capitalize', 'opt.case.capitalize']] },
+      { key: 'font', label: 'group.font', options: [['none', 'opt.font.default'], ['mono', 'opt.font.mono'], ['serif', 'opt.font.serif']] },
+      { key: 'weight', label: 'group.weight', options: [['none', 'opt.weight.default'], ['medium', 'opt.weight.medium'], ['bold', 'opt.weight.bold']] },
+      { key: 'color', label: 'group.color', options: [['none', 'opt.color.default'], ['accent', 'opt.color.accent'], ['muted', 'opt.color.muted']] },
+      { key: 'size', label: 'group.size', options: SIZE_OPTIONS, literal: true },
+      { key: 'tracking', label: 'group.tracking', options: [['none', 'opt.tracking.default'], ['narrow', 'opt.tracking.narrow'], ['wide', 'opt.tracking.wide']] },
+    ]
+    const TABS = [
+      { key: 'general', label: 'settings.tab.general', icon: 'M12 9a3 3 0 100 6 3 3 0 000-6zM19.4 15a1.7 1.7 0 00.3 1.9l.1.1a2 2 0 01-2.8 2.8l-.1-.1a1.7 1.7 0 00-1.9-.3 1.7 1.7 0 00-1 1.5V21a2 2 0 01-4 0v-.1a1.7 1.7 0 00-1.1-1.5 1.7 1.7 0 00-1.9.3l-.1.1a2 2 0 01-2.8-2.8l.1-.1a1.7 1.7 0 00.3-1.9 1.7 1.7 0 00-1.5-1H3a2 2 0 010-4h.1a1.7 1.7 0 001.5-1.1 1.7 1.7 0 00-.3-1.9l-.1-.1a2 2 0 012.8-2.8l.1.1a1.7 1.7 0 001.9.3H9a1.7 1.7 0 001-1.5V3a2 2 0 014 0v.1a1.7 1.7 0 001 1.5 1.7 1.7 0 001.9-.3l.1-.1a2 2 0 012.8 2.8l-.1.1a1.7 1.7 0 00-.3 1.9V9a1.7 1.7 0 001.5 1H21a2 2 0 010 4h-.1a1.7 1.7 0 00-1.5 1z' },
+      { key: 'project', label: 'settings.tab.projects', icon: 'M3 7a2 2 0 012-2h4l2 2h8a2 2 0 012 2v8a2 2 0 01-2 2H5a2 2 0 01-2-2z' },
+      { key: 'chat', label: 'settings.tab.chats', icon: 'M21 12a8 8 0 01-11.6 7.1L4 21l1.9-5.4A8 8 0 1121 12z' },
+    ]
+    const EN = {
+      'settings.label': 'BNV WorkSpace',
+      'settings.title': 'BNV WorkSpace',
+      'settings.intro': 'Shared settings: they apply to every chat and every project in the sidebar.',
+      'settings.tab.projects': 'Projects',
+      'settings.tab.chats': 'Chats',
+      'settings.tab.general': 'General',
+      'settings.reset.projects': 'Reset project display settings',
+      'settings.reset.chats': 'Reset chat display settings',
+      'settings.err.storage': 'Could not save the settings in the browser.',
+      'general.topbar.label': 'Top menu',
+      'general.topbar.default': 'Default',
+      'general.topbar.compact': 'Compact',
+      'general.topbar.hint': 'Compact puts New session and the panel section icons in one row next to the logo; Projects follows below.',
+      'general.newSession': 'New session',
+      'general.settings': 'Settings',
+      'workspace.renamed': 'Projects',
+      'reset.title.projects': 'Reset project display settings?',
+      'reset.title.chats': 'Reset chat display settings?',
+      'reset.cancel': 'Cancel',
+      'reset.confirm': 'Reset',
+      'group.case': 'Case',
+      'group.font': 'Font',
+      'group.weight': 'Weight',
+      'group.color': 'Color',
+      'group.size': 'Size',
+      'group.tracking': 'Letter spacing',
+      'opt.case.default': 'Default',
+      'opt.case.upper': 'UPPERCASE',
+      'opt.case.lower': 'lowercase',
+      'opt.case.capitalize': 'Capitalize',
+      'opt.font.default': 'DSH default',
+      'opt.font.mono': 'Monospace',
+      'opt.font.serif': 'Serif',
+      'opt.weight.default': 'Default',
+      'opt.weight.medium': 'Medium',
+      'opt.weight.bold': 'Bold',
+      'opt.color.default': 'DSH default',
+      'opt.color.accent': 'Accent',
+      'opt.color.muted': 'Muted',
+      'opt.color.custom': 'Custom color',
+      'opt.tracking.default': 'Default',
+      'opt.tracking.narrow': 'Narrow',
+      'opt.tracking.wide': 'Wide',
+      'menu.customize': 'Customize view…',
+      'menu.delete': 'Delete permanently…',
+      'icon.title': 'Customize view',
+      'icon.aria': 'Customize view',
+      'icon.chatTarget': 'Chat “{name}”',
+      'icon.projectTarget': 'Project “{name}”',
+      'icon.label': 'Icon',
+      'icon.upload': 'Upload…',
+      'icon.remove': 'No icon',
+      'icon.done': 'Done',
+      'icon.untitled': 'Untitled',
+      'icon.err.storage': 'Could not save the icon: browser storage is full.',
+      'icon.err.notImage': 'Choose an image file.',
+      'icon.err.read': 'Could not read the image.',
+      'icon.color.label': 'Color',
+      'icon.color.clear': 'No color',
+      'delete.chat.title': 'Delete chat permanently?',
+      'delete.project.title': 'Delete project permanently?',
+      'delete.chat.body': 'Chat “{name}” and its entire history will be erased from disk. This cannot be undone.',
+      'delete.project.body': 'Project “{name}” and every chat inside{count} will be erased from disk. The project folder stays. This cannot be undone.',
+      'delete.count.one': ' ({n} chat)',
+      'delete.count.few': ' ({n} chats)',
+      'delete.count.many': ' ({n} chats)',
+      'delete.cancel': 'Cancel',
+      'delete.confirm': 'Delete permanently',
+      'delete.busy': 'Deleting…',
+      'delete.aria': 'Permanent deletion',
+      'delete.offline': 'The DSH connection is unavailable.',
+      'delete.notActive': 'The plugin is not active.',
+      'delete.needOpenChat': 'Open any chat first and try the deletion again.',
+      'delete.openChat': 'This chat is open right now. Switch to another chat and try again.',
+      'delete.openProject': 'A chat from this project is open. Switch to a chat from another project and try again.',
+      'delete.failed': 'The deletion could not be completed.',
+    }
+    const RU = {
+      'settings.label': 'BNV WorkSpace',
+      'settings.title': 'BNV WorkSpace',
+      'settings.intro': 'Общие настройки: применяются ко всем чатам и ко всем проектам в боковой панели.',
+      'settings.tab.projects': 'Проекты',
+      'settings.tab.chats': 'Чаты',
+      'settings.tab.general': 'Общие',
+      'settings.reset.projects': 'Сбросить настройки отображения проектов',
+      'settings.reset.chats': 'Сбросить настройки отображения чатов',
+      'settings.err.storage': 'Не удалось сохранить настройки в браузере.',
+      'general.topbar.label': 'Верхнее меню',
+      'general.topbar.default': 'Обычное',
+      'general.topbar.compact': 'Компактное',
+      'general.topbar.hint': 'Компактное: «Новая сессия» и иконки разделов панели стоят одной строкой рядом с логотипом, ниже идут проекты.',
+      'general.newSession': 'Новая сессия',
+      'general.settings': 'Настройки',
+      'workspace.renamed': 'Проекты',
+      'reset.title.projects': 'Сбросить настройки отображения проектов?',
+      'reset.title.chats': 'Сбросить настройки отображения чатов?',
+      'reset.cancel': 'Отмена',
+      'reset.confirm': 'Сбросить',
+      'group.case': 'Регистр',
+      'group.font': 'Шрифт',
+      'group.weight': 'Толщина',
+      'group.color': 'Цвет',
+      'group.size': 'Размер',
+      'group.tracking': 'Интервал',
+      'opt.case.default': 'Обычный',
+      'opt.case.upper': 'ВЕРХНИЙ',
+      'opt.case.lower': 'нижний',
+      'opt.case.capitalize': 'С Заглавных',
+      'opt.font.default': 'Как в DSH',
+      'opt.font.mono': 'Моноширинный',
+      'opt.font.serif': 'С засечками',
+      'opt.weight.default': 'Обычная',
+      'opt.weight.medium': 'Средняя',
+      'opt.weight.bold': 'Жирная',
+      'opt.color.default': 'Как в DSH',
+      'opt.color.accent': 'Акцент',
+      'opt.color.muted': 'Приглушённый',
+      'opt.color.custom': 'Свой цвет',
+      'opt.tracking.default': 'Обычный',
+      'opt.tracking.narrow': 'Узкий',
+      'opt.tracking.wide': 'Широкий',
+      'menu.customize': 'Настроить вид…',
+      'menu.delete': 'Удалить навсегда…',
+      'icon.title': 'Настроить вид',
+      'icon.aria': 'Настроить вид',
+      'icon.chatTarget': 'Чат «{name}»',
+      'icon.projectTarget': 'Проект «{name}»',
+      'icon.label': 'Иконка',
+      'icon.upload': 'Загрузить…',
+      'icon.remove': 'Без иконки',
+      'icon.done': 'Готово',
+      'icon.untitled': 'Без названия',
+      'icon.err.storage': 'Не удалось сохранить иконку: хранилище браузера переполнено.',
+      'icon.err.notImage': 'Выберите файл изображения.',
+      'icon.err.read': 'Не удалось прочитать изображение.',
+      'icon.color.label': 'Цвет',
+      'icon.color.clear': 'Без цвета',
+      'delete.chat.title': 'Удалить чат навсегда?',
+      'delete.project.title': 'Удалить проект навсегда?',
+      'delete.chat.body': 'Чат «{name}» и вся его история будут стёрты с диска. Восстановить нельзя.',
+      'delete.project.body': 'Проект «{name}» и все чаты внутри{count} будут стёрты с диска. Папка проекта останется. Восстановить нельзя.',
+      'delete.count.one': ' ({n} чат)',
+      'delete.count.few': ' ({n} чата)',
+      'delete.count.many': ' ({n} чатов)',
+      'delete.cancel': 'Отмена',
+      'delete.confirm': 'Удалить навсегда',
+      'delete.busy': 'Удаляю…',
+      'delete.aria': 'Удаление навсегда',
+      'delete.offline': 'Соединение с DSH недоступно.',
+      'delete.notActive': 'Плагин не активирован.',
+      'delete.needOpenChat': 'Откройте любой чат и повторите удаление.',
+      'delete.openChat': 'Этот чат сейчас открыт. Переключитесь на другой чат и повторите.',
+      'delete.openProject': 'В этом проекте открыт чат. Переключитесь на чат другого проекта и повторите.',
+      'delete.failed': 'Не удалось выполнить удаление.',
+    }
+    const BUILTIN = [
+      { id: 'star', title: { en: 'Star', ru: 'Звезда' }, d: 'M12 3.5l2.7 5.5 6 .9-4.3 4.2 1 6-5.4-2.8-5.4 2.8 1-6L3.3 9.9l6-.9z' },
+      { id: 'bug', title: { en: 'Bug', ru: 'Баг' }, d: 'M12 6a5 5 0 015 5v4a5 5 0 01-10 0v-4a5 5 0 015-5zM9 4.5h6M12 3v3M6 9h2M16 9h2M7 13H5M19 13h-2M8 21h8' },
+      { id: 'book', title: { en: 'Book', ru: 'Книга' }, d: 'M4 4.5h9a3 3 0 013 3V20H7a3 3 0 01-3-3zM4 17a3 3 0 013-3h9' },
+      { id: 'rocket', title: { en: 'Rocket', ru: 'Ракета' }, d: 'M12 3c3 2 5 5 5 9l-3 3H10l-3-3c0-4 2-7 5-9zM9 15l-2 5 4-2M15 15l2 5-4-2M12 8.5v3' },
+      { id: 'heart', title: { en: 'Heart', ru: 'Сердце' }, d: 'M12 20s-7-4.4-7-9.3A4.2 4.2 0 0112 8a4.2 4.2 0 017 2.7C19 15.6 12 20 12 20z' },
+      { id: 'bolt', title: { en: 'Bolt', ru: 'Молния' }, d: 'M13 2L4 14h6l-1 8 9-12h-6z' },
+      { id: 'flag', title: { en: 'Flag', ru: 'Флаг' }, d: 'M6 21V4M6 4h10l-2 4 2 4H6' },
+      { id: 'bulb', title: { en: 'Idea', ru: 'Идея' }, d: 'M9 18h6M10 21h4M12 3a6 6 0 00-3.5 10.9V16h7v-2.1A6 6 0 0012 3z' },
+    ]
+    const GEAR = 'M12 9a3 3 0 100 6 3 3 0 000-6zM19.4 15a1.7 1.7 0 00.3 1.9l.1.1a2 2 0 01-2.8 2.8l-.1-.1a1.7 1.7 0 00-1.9-.3 1.7 1.7 0 00-1 1.5V21a2 2 0 01-4 0v-.1a1.7 1.7 0 00-1.1-1.5 1.7 1.7 0 00-1.9.3l-.1.1a2 2 0 01-2.8-2.8l.1-.1a1.7 1.7 0 00.3-1.9 1.7 1.7 0 00-1.5-1H3a2 2 0 010-4h.1a1.7 1.7 0 001.5-1.1 1.7 1.7 0 00-.3-1.9l-.1-.1a2 2 0 012.8-2.8l.1.1a1.7 1.7 0 001.9.3H9a1.7 1.7 0 001-1.5V3a2 2 0 014 0v.1a1.7 1.7 0 001 1.5 1.7 1.7 0 001.9-.3l.1-.1a2 2 0 012.8 2.8l-.1.1a1.7 1.7 0 00-.3 1.9V9a1.7 1.7 0 001.5 1H21a2 2 0 010 4h-.1a1.7 1.7 0 00-1.5 1z'
+
+    /** @type {any} */
+    let runtime = null
+    /** @type {((key: string, vars?: Record<string, string | number>) => string) | null} */
+    let translate = null
+    /** @type {any} */
+    let localeService = null
+    let settingsOpener = null
+
+    function interpolate(template, vars) {
+      if (vars === undefined) return template
+      let text = template
+      for (const [name, value] of Object.entries(vars)) text = text.split(`{${name}}`).join(String(value))
+      return text
+    }
+
+    function browserLanguage() {
+      const raw = typeof navigator === 'undefined' ? 'en' : String(navigator.language || 'en')
+      return raw.toLowerCase().startsWith('ru') ? 'ru' : 'en'
+    }
+
+    function currentLanguage() {
+      const active = localeService?.getSnapshot?.().active
+      if (typeof active === 'string' && active.length > 0) {
+        return active.toLowerCase().startsWith('ru') ? 'ru' : 'en'
+      }
+      return browserLanguage()
+    }
+
+    function t(key, vars) {
+      if (translate !== null) return translate(key, vars)
+      return interpolate((currentLanguage() === 'ru' ? RU : EN)[key] ?? EN[key] ?? key, vars)
+    }
+
+    function loadJson(key) {
+      try {
+        const parsed = JSON.parse(localStorage.getItem(key) ?? 'null')
+        return parsed !== null && typeof parsed === 'object' ? parsed : null
+      } catch {
+        return null
+      }
+    }
+
+    function normalizeStyle(saved) {
+      const style = { ...DEFAULTS, ...(saved ?? {}) }
+      const legacy = { none: '100', small: '90', large: '110' }
+      if (legacy[style.size] !== undefined) style.size = legacy[style.size]
+      const size = Number(style.size)
+      if (!Number.isFinite(size) || size < 60 || size > 130) style.size = '100'
+      if (!/^#[0-9a-f]{6}$/i.test(String(style.colorCustom))) style.colorCustom = DEFAULTS.colorCustom
+      if (style.color !== 'none' && style.color !== 'accent' && style.color !== 'muted' && !/^#[0-9a-f]{6}$/i.test(String(style.color))) {
+        style.color = 'none'
+      }
+      const family = typeof style.font === 'string' ? style.font.slice(FAMILY_PREFIX.length).trim() : ''
+      const knownFont = style.font === 'none' || style.font === 'mono' || style.font === 'serif'
+      if (!knownFont && !(typeof style.font === 'string' && style.font.startsWith(FAMILY_PREFIX) && family.length > 0)) {
+        style.font = 'none'
+      }
+      return style
+    }
+
+    function loadStyles() {
+      const saved = loadJson(STYLE_KEY)
+      return {
+        chat: normalizeStyle(saved?.chat),
+        project: normalizeStyle(saved?.project),
+      }
+    }
+
+    function loadIcons() {
+      const saved = loadJson(ICON_KEY)
+      return {
+        sessions: { ...(saved?.sessions ?? {}) },
+        projects: { ...(saved?.projects ?? {}) },
+      }
+    }
+
+    function loadItemColors() {
+      const saved = loadJson(COLOR_KEY)
+      const clean = (map) => Object.fromEntries(
+        Object.entries(map ?? {}).filter(([, value]) => /^#[0-9a-f]{6}$/i.test(String(value))),
+      )
+      return { sessions: clean(saved?.sessions), projects: clean(saved?.projects) }
+    }
+
+    function loadTopbar() {
+      const saved = loadJson(TOPBAR_KEY)
+      return saved?.topbar === 'default' ? 'default' : 'compact'
+    }
+
+    const store = {
+      styles: loadStyles(),
+      icons: loadIcons(),
+      itemColors: loadItemColors(),
+      topbar: loadTopbar(),
+      dialog: null,
+      notice: null,
+    }
+    const listeners = new Set()
+
+    function update(patch) {
+      Object.assign(store, patch)
+      for (const listener of [...listeners]) listener()
+    }
+
+    function useSnapshot() {
+      const [, force] = React.useState(0)
+      React.useEffect(() => {
+        const listener = () => force(value => value + 1)
+        listeners.add(listener)
+        return () => { listeners.delete(listener) }
+      }, [])
+      return store
+    }
+
+    function persist(key, value) {
+      try {
+        localStorage.setItem(key, JSON.stringify(value))
+        return true
+      } catch {
+        return false
+      }
+    }
+
+    function saveStyles(next) {
+      if (!persist(STYLE_KEY, next)) {
+        update({ notice: { id: Date.now(), text: t('settings.err.storage') } })
+        return
+      }
+      update({ styles: next })
+    }
+
+    function saveIcons(next) {
+      if (!persist(ICON_KEY, next)) {
+        update({ notice: { id: Date.now(), text: t('icon.err.storage') } })
+        return false
+      }
+      update({ icons: next })
+      return true
+    }
+
+    function saveItemColors(next) {
+      if (!persist(COLOR_KEY, next)) {
+        update({ notice: { id: Date.now(), text: t('settings.err.storage') } })
+        return false
+      }
+      update({ itemColors: next })
+      return true
+    }
+
+    function itemColorOf(itemColors, scope, id) {
+      return scope === 'project' ? itemColors.projects[id] : itemColors.sessions[id]
+    }
+
+    function setItemColor(scope, id, color) {
+      const key = scope === 'project' ? 'projects' : 'sessions'
+      return saveItemColors({ ...store.itemColors, [key]: { ...store.itemColors[key], [id]: color } })
+    }
+
+    function clearItemColor(scope, id) {
+      const key = scope === 'project' ? 'projects' : 'sessions'
+      if (store.itemColors[key][id] === undefined) return
+      const next = { ...store.itemColors[key] }
+      delete next[id]
+      saveItemColors({ ...store.itemColors, [key]: next })
+    }
+
+    function saveTopbar(value) {
+      if (!persist(TOPBAR_KEY, { topbar: value })) {
+        update({ notice: { id: Date.now(), text: t('settings.err.storage') } })
+        return
+      }
+      update({ topbar: value })
+    }
+
+    function panelEntries() {
+      if (runtime === null) return []
+      const slots = runtime.get('slots')
+      if (slots === undefined || slots === null || typeof slots.entriesOfSlot !== 'function') return []
+      try {
+        return slots.entriesOfSlot('sidebar.panellist')
+          .map((entry) => {
+            const rawLabel = entry.options?.label
+            return { id: entry.options?.id, label: typeof rawLabel === 'function' ? rawLabel() : rawLabel }
+          })
+          .filter(entry => typeof entry.id === 'string' && typeof entry.label === 'string')
+      } catch {
+        return []
+      }
+    }
+
+    function notify(text) {
+      update({ notice: { id: Date.now(), text } })
+    }
+
+    function requestIcon(scope, targetId, targetName) {
+      update({ dialog: { kind: 'icon', scope, targetId, targetName } })
+    }
+
+    function requestDelete(targetKind, id, title, count) {
+      update({ dialog: { kind: 'delete', target: targetKind, id, title, count } })
+    }
+
+    function closeDialog() {
+      update({ dialog: null })
+    }
+
+    function builtin(id) {
+      return BUILTIN.find(icon => icon.id === id)
+    }
+
+    function builtinDataUrl(id) {
+      const icon = builtin(id)
+      if (icon === undefined) return null
+      const svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" '
+        + `stroke="black" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="${icon.d}"/></svg>`
+      return `data:image/svg+xml,${encodeURIComponent(svg)}`
+    }
+
+    function iconSpec(icons, scope, id) {
+      return scope === 'project' ? icons.projects[id] : icons.sessions[id]
+    }
+
+    function setIcon(scope, id, spec) {
+      const key = scope === 'project' ? 'projects' : 'sessions'
+      const icons = { ...store.icons, [key]: { ...store.icons[key], [id]: spec } }
+      return saveIcons(icons)
+    }
+
+    function removeIcon(scope, id) {
+      const key = scope === 'project' ? 'projects' : 'sessions'
+      if (store.icons[key][id] === undefined) return
+      const next = { ...store.icons[key] }
+      delete next[id]
+      saveIcons({ ...store.icons, [key]: next })
+    }
+
+    function glyph(spec, size) {
+      if (typeof spec !== 'string') return null
+      if (spec.startsWith('builtin:')) {
+        const icon = builtin(spec.slice('builtin:'.length))
+        if (icon === undefined) return null
+        return h('svg', {
+          width: size, height: size, viewBox: '0 0 24 24', 'aria-hidden': true, fill: 'none',
+          stroke: 'currentColor', strokeWidth: 2, strokeLinecap: 'round', strokeLinejoin: 'round',
+        }, h('path', { d: icon.d }))
+      }
+      if (spec.startsWith('data:')) {
+        return h('img', { src: spec.slice('data:'.length), width: size, height: size, alt: '' })
+      }
+      return null
+    }
+
+    function nameCss(styles) {
+      const build = (scope) => {
+        const style = styles[scope]
+        const rules = []
+        if (style.case === 'upper') rules.push('text-transform:uppercase')
+        if (style.case === 'lower') rules.push('text-transform:lowercase')
+        if (style.case === 'capitalize') rules.push('text-transform:capitalize')
+        if (style.font === 'mono') rules.push("font-family:ui-monospace,'Cascadia Mono',Consolas,monospace")
+        else if (style.font === 'serif') rules.push("font-family:Georgia,'Times New Roman',serif")
+        else if (typeof style.font === 'string' && style.font.startsWith(FAMILY_PREFIX)) {
+          const family = style.font.slice(FAMILY_PREFIX.length).replace(/["'\\]/g, '').trim()
+          if (family.length > 0) rules.push(`font-family:"${family}"`)
+        }
+        if (style.weight === 'medium') rules.push('font-weight:500')
+        if (style.weight === 'bold') rules.push('font-weight:700')
+        if (style.color === 'accent') rules.push('color:var(--dsw-alias-brand-primary)')
+        else if (style.color === 'muted') rules.push('color:var(--dsw-alias-label-secondary)')
+        else if (/^#[0-9a-f]{6}$/i.test(String(style.color))) rules.push(`color:${style.color}`)
+        const size = Number(style.size)
+        if (Number.isFinite(size) && size >= 60 && size <= 130 && size !== 100) rules.push(`font-size:${size}%`)
+        if (style.tracking === 'narrow') rules.push('letter-spacing:-0.02em')
+        if (style.tracking === 'wide') rules.push('letter-spacing:0.04em')
+        if (rules.length === 0) return ''
+        const selector = scope === 'chat'
+          ? '[data-row-key^="session:"] > span:nth-child(2)'
+          : '[data-row-key^="workspace:"] > span:nth-child(3)'
+        return `${selector}{${rules.join(';')}}`
+      }
+      return build('chat') + build('project')
+    }
+
+    function projectIconCss(icons) {
+      const rules = []
+      for (const [id, spec] of Object.entries(icons.projects)) {
+        if (!/^[A-Za-z0-9_-]+$/.test(id)) continue
+        const cell = `[data-row-key="workspace:${id}"]>span:nth-child(1)`
+        if (typeof spec !== 'string') continue
+        if (spec.startsWith('builtin:')) {
+          const url = builtinDataUrl(spec.slice('builtin:'.length))
+          if (url === null) continue
+          rules.push(`${cell}>svg{display:none}`)
+          rules.push(`${cell}::before{content:'';display:inline-block;width:16px;height:16px;`
+            + `background-color:currentColor;-webkit-mask:url("${url}") center/contain no-repeat;`
+            + `mask:url("${url}") center/contain no-repeat}`)
+        } else if (spec.startsWith('data:')) {
+          const url = spec.slice('data:'.length)
+          rules.push(`${cell}>svg{display:none}`)
+          rules.push(`${cell}::before{content:'';display:inline-block;width:16px;height:16px;`
+            + `background:url("${url}") center/contain no-repeat}`)
+        }
+      }
+      return rules.join('')
+    }
+
+    function itemColorCss(itemColors) {
+      const rules = []
+      for (const [id, color] of Object.entries(itemColors.sessions)) {
+        if (!/^[A-Za-z0-9_-]+$/.test(id) || !/^#[0-9a-f]{6}$/i.test(String(color))) continue
+        rules.push(`[data-row-key="session:${id}"]>span:nth-child(2){color:${color}}`)
+      }
+      for (const [id, color] of Object.entries(itemColors.projects)) {
+        if (!/^[A-Za-z0-9_-]+$/.test(id) || !/^#[0-9a-f]{6}$/i.test(String(color))) continue
+        rules.push(`[data-row-key="workspace:${id}"]>span:nth-child(3){color:${color}}`)
+      }
+      return rules.join('')
+    }
+
+    const CSS = `
+      .bnv-menu-row{display:flex;align-items:center;gap:8px;width:100%;padding:6px 10px;margin:0;border:0;border-radius:6px;background:transparent;color:var(--dsw-alias-label-primary);font:inherit;font-size:13px;text-align:left;cursor:pointer}
+      .bnv-menu-row:hover{background:color-mix(in srgb,var(--dsw-alias-label-primary) 9%,transparent)}
+      .bnv-menu-danger{color:var(--dsw-alias-state-error-primary)}
+      .bnv-menu-danger:hover{background:color-mix(in srgb,var(--dsw-alias-state-error-primary) 12%,transparent)}
+      .bnv-brand-actions{display:flex;align-items:center;gap:4px}
+      .bnv-brand-actions .bnv-panel-btn{width:26px;height:26px}
+      .bnv-brand-actions .bnv-brand-new{margin-left:0}
+      html[data-bnv-topbar="compact"] *:has(> div > .bnv-row-marker){display:none}
+      .bnv-panel-btn{display:inline-flex;align-items:center;justify-content:center;width:30px;height:30px;padding:0;border:0;border-radius:7px;background:transparent;color:var(--dsw-alias-label-secondary);cursor:pointer;flex-shrink:0}
+      .bnv-panel-btn:hover{background:color-mix(in srgb,var(--dsw-alias-label-primary) 9%,transparent);color:var(--dsw-alias-label-primary)}
+      .bnv-panel-btn-active{background:color-mix(in srgb,var(--dsw-alias-brand-primary) 16%,transparent);color:var(--dsw-alias-label-primary)}
+      .bnv-brand-new{display:inline-flex;align-items:center;justify-content:center;width:26px;height:26px;margin-left:8px;padding:0;border:1px solid var(--dsw-alias-border-l1);border-radius:7px;background:color-mix(in srgb,var(--dsw-alias-brand-primary) 14%,transparent);color:var(--dsw-alias-label-primary);vertical-align:middle;cursor:pointer}
+      .bnv-brand-new:hover{background:color-mix(in srgb,var(--dsw-alias-brand-primary) 22%,transparent)}
+      html[data-bnv-topbar="compact"] [data-sidebar-scrollport] nav{display:none}
+      html[data-bnv-topbar="compact"]:not([data-windows-titlebar]) [data-sidebar-collapsed]:not([data-sidebar-drawer]) [data-sidebar-scrollport] nav{display:flex}
+      .bnv-backdrop{position:fixed;inset:0;z-index:2147483000;display:flex;align-items:center;justify-content:center;padding:24px;background:rgba(0,0,0,.38);pointer-events:auto}
+      .bnv-dialog{width:min(470px,calc(100vw - 32px));max-height:calc(100vh - 48px);overflow:auto;display:flex;flex-direction:column;gap:12px;padding:18px;border:1px solid var(--dsw-alias-border-l1);border-radius:14px;background:var(--dsw-alias-bg-layer-1);color:var(--dsw-alias-label-primary);box-shadow:0 18px 48px rgba(0,0,0,.28);font:13px/1.5 inherit}
+      .bnv-dialog h2{margin:0;font-size:15px;font-weight:600;line-height:1.35}
+      .bnv-dialog p{margin:0;color:var(--dsw-alias-label-secondary)}
+      .bnv-dialog strong{color:var(--dsw-alias-label-primary);font-weight:600}
+      .bnv-error{margin:0;padding:8px 10px;border-radius:8px;background:color-mix(in srgb,var(--dsw-alias-state-error-primary) 14%,transparent);color:var(--dsw-alias-state-error-primary)}
+      .bnv-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:4px}
+      .bnv-btn{padding:6px 14px;border:1px solid var(--dsw-alias-border-l2);border-radius:8px;background:var(--dsw-alias-bg-layer-2);color:var(--dsw-alias-label-primary);font:inherit;cursor:pointer}
+      .bnv-btn:hover{border-color:var(--dsw-alias-label-secondary)}
+      .bnv-btn:disabled{opacity:.55;cursor:default}
+      .bnv-btn-danger{border-color:transparent;background:var(--dsw-alias-state-error-primary);color:#fff}
+      .bnv-btn-danger:hover{border-color:transparent;filter:brightness(1.06)}
+      .bnv-chips{display:flex;flex-wrap:wrap;gap:6px}
+      .bnv-chip{padding:4px 10px;border:1px solid var(--dsw-alias-border-l1);border-radius:999px;background:transparent;color:var(--dsw-alias-label-primary);font:inherit;font-size:12px;cursor:pointer}
+      .bnv-chip:hover{border-color:var(--dsw-alias-label-secondary)}
+      .bnv-chip[aria-pressed="true"]{border-color:var(--dsw-alias-brand-primary);background:color-mix(in srgb,var(--dsw-alias-brand-primary) 18%,transparent);color:var(--dsw-alias-label-primary);font-weight:500}
+      .bnv-color{width:32px;height:24px;padding:0;border:1px solid var(--dsw-alias-border-l1);border-radius:8px;background:transparent;cursor:pointer}
+      .bnv-color[data-active="true"]{border-color:var(--dsw-alias-brand-primary)}
+      .bnv-select{max-width:240px;padding:5px 8px;border:1px solid var(--dsw-alias-border-l2);border-radius:8px;background:var(--dsw-alias-bg-layer-2);color:var(--dsw-alias-label-primary);font:inherit;font-size:12px;cursor:pointer}
+      .bnv-icon-block{display:flex;flex-direction:column;gap:8px;padding-top:10px;border-top:1px solid var(--dsw-alias-border-l1)}
+      .bnv-group-label{font-size:11px;letter-spacing:.04em;text-transform:uppercase;color:var(--dsw-alias-label-secondary)}
+      .bnv-icon-grid{display:flex;flex-wrap:wrap;gap:6px}
+      .bnv-icon-choice{display:inline-flex;align-items:center;justify-content:center;width:32px;height:32px;border:1px solid var(--dsw-alias-border-l1);border-radius:8px;background:transparent;color:var(--dsw-alias-label-primary);cursor:pointer}
+      .bnv-icon-choice:hover{border-color:var(--dsw-alias-label-secondary)}
+      .bnv-icon-choice[aria-pressed="true"]{border-color:var(--dsw-alias-brand-primary);background:color-mix(in srgb,var(--dsw-alias-brand-primary) 18%,transparent);color:var(--dsw-alias-label-primary)}
+      .bnv-icon-choice-danger{width:auto;padding:0 10px;color:var(--dsw-alias-state-error-primary)}
+      .bnv-icon-choice-danger[aria-pressed="true"]{background:transparent;color:var(--dsw-alias-state-error-primary)}
+      .bnv-upload{display:inline-flex;align-items:center;justify-content:center;height:32px;padding:0 10px;border:1px solid var(--dsw-alias-border-l1);border-radius:8px;color:var(--dsw-alias-label-primary);cursor:pointer}
+      .bnv-upload:hover{border-color:var(--dsw-alias-label-secondary)}
+      .bnv-upload input{display:none}
+      .bnv-row-icon{display:inline-flex;align-items:center;justify-content:center;width:16px;height:16px;color:var(--dsw-alias-label-secondary)}
+      .bnv-row-icon img{display:block;border-radius:4px}
+      .bnv-settings{display:flex;flex-direction:column;gap:16px;max-width:720px;color:var(--dsw-alias-label-primary)}
+      .bnv-settings-title{margin:0;font-size:16px;line-height:24px;font-weight:500;color:var(--dsw-alias-label-primary)}
+      .bnv-settings-intro{margin:0;font-size:14px;line-height:22px;color:var(--dsw-alias-label-secondary)}
+      .bnv-tabs{display:flex;align-items:stretch;gap:24px;padding:0 2px;border-bottom:1px solid var(--dsw-alias-border-l1);flex-shrink:0}
+      .bnv-tab{position:relative;display:inline-flex;align-items:center;gap:7px;height:38px;padding:0 4px;border:0;background:transparent;font:inherit;font-size:14px;line-height:38px;white-space:nowrap;flex-shrink:0;color:var(--dsw-alias-label-secondary);cursor:pointer;transition:color 120ms ease}
+      .bnv-tab:hover{color:var(--dsw-alias-label-primary)}
+      .bnv-tab[aria-selected="true"]{color:var(--dsw-alias-label-primary);font-weight:600}
+      .bnv-tab[aria-selected="true"]::after{content:'';position:absolute;left:0;right:0;bottom:-1px;height:2px;border-radius:1px;background:var(--dsw-alias-brand-primary)}
+      .bnv-tab-icon{display:inline-flex;align-items:center;flex-shrink:0}
+      .bnv-settings-scope{display:flex;flex-direction:column;gap:2px}
+      .bnv-settings-row{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;padding:10px 0;border-bottom:0.5px solid var(--dsw-alias-border-l2)}
+      .bnv-settings-row:last-child{border-bottom:none}
+      .bnv-settings-label{font-size:13px;line-height:20px;color:var(--dsw-alias-label-secondary)}
+      .bnv-settings-hint{margin:0;font-size:12px;line-height:18px;color:var(--dsw-alias-label-secondary)}
+      .bnv-settings-footer{display:flex;align-items:center;justify-content:flex-end;flex-wrap:wrap;gap:12px;padding-top:12px;border-top:1px solid var(--dsw-alias-border-l1)}
+      .bnv-confirm-text{font-size:13px;line-height:20px;color:var(--dsw-alias-label-primary)}
+      .bnv-confirm-actions{display:flex;gap:8px}
+      .bnv-toast{position:fixed;left:50%;bottom:24px;z-index:2147483001;transform:translateX(-50%);max-width:min(520px,calc(100vw - 32px));padding:8px 14px;border:1px solid var(--dsw-alias-border-l1);border-radius:10px;background:var(--dsw-alias-bg-layer-2);color:var(--dsw-alias-label-primary);box-shadow:0 10px 28px rgba(0,0,0,.22);font:13px/1.4 inherit;pointer-events:auto}
+    `
+
+    function strokeGlyph(d, size = 14) {
+      return h('svg', {
+        width: size, height: size, viewBox: '0 0 24 24', 'aria-hidden': true, fill: 'none',
+        stroke: 'currentColor', strokeWidth: 2, strokeLinecap: 'round', strokeLinejoin: 'round',
+      }, h('path', { d }))
+    }
+
+    const Trash = () => strokeGlyph('M3 6h18M8 6V4h8v2M5 6l1 15h12l1-15M10 11v6M14 11v6')
+    const Gear = () => strokeGlyph(GEAR)
+
+    function useEscape(handler) {
+      React.useEffect(() => {
+        const onKey = (event) => {
+          if (event.key !== 'Escape') return
+          event.stopPropagation()
+          handler()
+        }
+        window.addEventListener('keydown', onKey)
+        return () => window.removeEventListener('keydown', onKey)
+      }, [handler])
+    }
+
+    function SessionAppearanceItem(props) {
+      const callMenuHook = props.useMenuOpenState ?? (() => [false, () => {}])
+      const [, setMenuOpen] = callMenuHook()
+      return h('button', {
+        type: 'button',
+        role: 'menuitem',
+        className: 'bnv-menu-row',
+        onClick: (event) => {
+          event.stopPropagation()
+          setMenuOpen(false)
+          requestIcon('chat', props.sessionId, props.displayTitle || '')
+        },
+      }, Gear(), h('span', null, t('menu.customize')))
+    }
+
+    function SessionDeleteItem(props) {
+      const callMenuHook = props.useMenuOpenState ?? (() => [false, () => {}])
+      const [, setMenuOpen] = callMenuHook()
+      return h('button', {
+        type: 'button',
+        role: 'menuitem',
+        className: 'bnv-menu-row bnv-menu-danger',
+        onClick: (event) => {
+          event.stopPropagation()
+          setMenuOpen(false)
+          requestDelete('session', props.sessionId, props.displayTitle || '')
+        },
+      }, Trash(), h('span', null, t('menu.delete')))
+    }
+
+    function ChatIcon(props) {
+      const snapshot = useSnapshot()
+      const spec = snapshot.icons.sessions[props.sessionId]
+      if (spec === undefined) return null
+      const content = glyph(spec, 14)
+      if (content === null) return null
+      return h('span', { className: 'bnv-row-icon', 'aria-hidden': true }, content)
+    }
+
+    function PanelIconButton({ item, renderFactorySlot, usePanelInfo, onPick }) {
+      const active = typeof usePanelInfo === 'function'
+        ? usePanelInfo(info => info.activePanelId === item.id)
+        : false
+      return h('button', {
+        type: 'button',
+        className: active ? 'bnv-panel-btn bnv-panel-btn-active' : 'bnv-panel-btn',
+        title: item.label,
+        'aria-label': item.label,
+        'aria-current': active ? 'page' : undefined,
+        onClick: (event) => { event.stopPropagation(); onPick(item.id) },
+      }, typeof renderFactorySlot === 'function'
+        ? renderFactorySlot('sidebar.panel.icon', { id: item.id, size: 16, active })
+        : null)
+    }
+
+    function NewSessionAction(props) {
+      const snapshot = useSnapshot()
+      if (snapshot.topbar !== 'compact' || props.wide === false) return props.children
+      return h('span', { className: 'bnv-row-marker', 'aria-hidden': true })
+    }
+
+    function usePanelEntries() {
+      const [items, setItems] = React.useState([])
+      React.useEffect(() => {
+        const slots = runtime === null ? undefined : runtime.get('slots')
+        if (slots === undefined || slots === null || typeof slots.subscribe !== 'function') {
+          setItems(panelEntries())
+          return undefined
+        }
+        const refresh = () => setItems(panelEntries())
+        refresh()
+        return slots.subscribe('sidebar.panellist', refresh)
+      }, [])
+      return items
+    }
+
+    function BrandCompactActions(props) {
+      const items = usePanelEntries()
+      const layout = runtime === null ? undefined : runtime.get('layout')
+      const actionsRef = React.useRef(null)
+      React.useLayoutEffect(() => {
+        const alignRight = () => {
+          const element = actionsRef.current
+          if (element === null) return
+          const button = element.closest('button')
+          if (button === null) return
+          element.style.transform = 'none'
+          const target = button.getBoundingClientRect().right - 8
+          const current = element.getBoundingClientRect().right
+          const shift = Math.round(target - current)
+          element.style.transform = shift > 0 ? `translateX(${shift}px)` : 'none'
+        }
+        alignRight()
+        const observer = typeof ResizeObserver === 'function' ? new ResizeObserver(alignRight) : null
+        if (observer !== null) observer.observe(document.body)
+        window.addEventListener('resize', alignRight)
+        return () => {
+          if (observer !== null) observer.disconnect()
+          window.removeEventListener('resize', alignRight)
+        }
+      }, [items.length])
+      return h('span', { ref: actionsRef, className: 'bnv-brand-actions' },
+        h('button', {
+          type: 'button',
+          className: 'bnv-brand-new',
+          title: t('general.newSession'),
+          'aria-label': t('general.newSession'),
+          onClick: (event) => {
+            event.stopPropagation()
+            const ui = runtime === null ? undefined : runtime.get('uiWorkspace')
+            if (ui !== undefined && ui !== null) ui.startSession()
+          },
+        }, strokeGlyph('M21 12a8 8 0 01-11.6 7.1L4 21l1.9-5.4A8 8 0 1121 12zM12 9v6M9 12h6', 16)),
+        ...items.map(item => h(PanelIconButton, {
+          key: item.id,
+          item,
+          renderFactorySlot: props.renderFactorySlot,
+          usePanelInfo: props.usePanelInfo,
+          onPick: (id) => { if (layout !== undefined && layout !== null) layout.selectPanel(id) },
+        })),
+        h('button', {
+          type: 'button',
+          className: 'bnv-panel-btn',
+          title: t('general.settings'),
+          'aria-label': t('general.settings'),
+          onClick: (event) => { event.stopPropagation(); if (settingsOpener !== null) settingsOpener() },
+        }, strokeGlyph(GEAR, 16)))
+    }
+
+    function SettingsLauncherCapture(props) {
+      React.useEffect(() => {
+        settingsOpener = typeof props.openSettings === 'function' ? props.openSettings : null
+        return () => { settingsOpener = null }
+      }, [])
+      return null
+    }
+
+    function SettingsSection() {
+      const snapshot = useSnapshot()
+      const [tab, setTab] = React.useState('project')
+      const [confirming, setConfirming] = React.useState(false)
+      const [fonts, setFonts] = React.useState(FONT_FALLBACK)
+      React.useEffect(() => {
+        let alive = true
+        const api = typeof window === 'undefined' ? undefined : window.queryLocalFonts
+        if (typeof api !== 'function') return undefined
+        api.call(window).then((list) => {
+          if (!alive) return
+          const families = [...new Set((list ?? [])
+            .map(entry => entry.family)
+            .filter(name => typeof name === 'string' && name.length > 0))]
+            .sort((a, b) => a.localeCompare(b))
+          setFonts([...new Set([...FONT_FALLBACK, ...families])])
+        }).catch(() => {})
+        return () => { alive = false }
+      }, [])
+      const style = snapshot.styles[tab] ?? { ...DEFAULTS }
+      const set = (key, value) => saveStyles({ ...snapshot.styles, [tab]: { ...style, [key]: value } })
+      const pickTab = (key) => { setTab(key); setConfirming(false) }
+      const tabs = h('div', { className: 'bnv-tabs', role: 'tablist' },
+        ...TABS.map(entry => h('button', {
+          key: entry.key,
+          type: 'button',
+          role: 'tab',
+          className: 'bnv-tab',
+          'aria-selected': tab === entry.key ? 'true' : 'false',
+          onClick: () => pickTab(entry.key),
+        },
+        h('span', { className: 'bnv-tab-icon', 'aria-hidden': true }, strokeGlyph(entry.icon, 16)),
+        t(entry.label))))
+      const fontChoices = [
+        ['none', t('opt.font.default')],
+        ['mono', t('opt.font.mono')],
+        ['serif', t('opt.font.serif')],
+        ...fonts.map(name => [FAMILY_PREFIX + name, name]),
+      ]
+      if (!fontChoices.some(([value]) => value === style.font)) {
+        fontChoices.push([style.font, String(style.font).slice(FAMILY_PREFIX.length)])
+      }
+      const styleRows = h('div', { className: 'bnv-settings-scope' },
+        ...GROUPS.map(group => h('div', { className: 'bnv-settings-row', key: group.key },
+          h('span', { className: 'bnv-settings-label' }, t(group.label)),
+          group.key === 'font'
+            ? h('select', {
+              className: 'bnv-select',
+              'aria-label': t('group.font'),
+              value: style.font,
+              onChange: (event) => set('font', event.target.value),
+            }, ...fontChoices.map(([value, label]) => h('option', { key: value, value }, label)))
+            : h('div', { className: 'bnv-chips' },
+              ...group.options.map(([value, label]) => h('button', {
+                key: value,
+                type: 'button',
+                className: 'bnv-chip',
+                'aria-pressed': style[group.key] === value ? 'true' : 'false',
+                onClick: () => set(group.key, value),
+              }, group.literal === true ? label : t(label))),
+              group.key === 'color' ? h('input', {
+                key: 'color-custom',
+                type: 'color',
+                className: 'bnv-color',
+                title: t('opt.color.custom'),
+                'aria-label': t('opt.color.custom'),
+                'data-active': /^#[0-9a-f]{6}$/i.test(style.color) ? 'true' : 'false',
+                value: style.colorCustom,
+                onChange: (event) => saveStyles({
+                  ...snapshot.styles,
+                  [tab]: { ...style, color: event.target.value, colorCustom: event.target.value },
+                }),
+              }) : null))))
+      const generalRows = h('div', { className: 'bnv-settings-scope' },
+        h('div', { className: 'bnv-settings-row' },
+          h('span', { className: 'bnv-settings-label' }, t('general.topbar.label')),
+          h('div', { className: 'bnv-chips' },
+            ...['default', 'compact'].map(value => h('button', {
+              key: value,
+              type: 'button',
+              className: 'bnv-chip',
+              'aria-pressed': snapshot.topbar === value ? 'true' : 'false',
+              onClick: () => saveTopbar(value),
+            }, t(value === 'compact' ? 'general.topbar.compact' : 'general.topbar.default'))))),
+        h('p', { className: 'bnv-settings-hint' }, t('general.topbar.hint')))
+      const reset = tab === 'general' ? null : h('div', { className: 'bnv-settings-footer' },
+        confirming
+          ? h(React.Fragment, null,
+            h('span', { className: 'bnv-confirm-text', role: 'alert' },
+              t(tab === 'project' ? 'reset.title.projects' : 'reset.title.chats')),
+            h('div', { className: 'bnv-confirm-actions' },
+              h('button', { type: 'button', className: 'bnv-btn', onClick: () => setConfirming(false) }, t('reset.cancel')),
+              h('button', {
+                type: 'button',
+                className: 'bnv-btn',
+                onClick: () => {
+                  saveStyles({ ...snapshot.styles, [tab]: { ...DEFAULTS } })
+                  setConfirming(false)
+                },
+              }, t('reset.confirm'))))
+          : h('button', {
+            type: 'button',
+            className: 'bnv-btn',
+            onClick: () => setConfirming(true),
+          }, t(tab === 'project' ? 'settings.reset.projects' : 'settings.reset.chats')))
+      return h('div', { className: 'bnv-settings' },
+        h('h2', { className: 'bnv-settings-title' }, t('settings.title')),
+        h('p', { className: 'bnv-settings-intro' }, t('settings.intro')),
+        tabs,
+        tab === 'general' ? generalRows : styleRows,
+        reset)
+    }
+
+    function SectionIcon(props) {
+      const size = typeof props?.size === 'number' ? props.size : 16
+      return strokeGlyph(GEAR, size)
+    }
+
+    function Overlay() {
+      const snapshot = useSnapshot()
+      const dialog = snapshot.dialog
+      React.useEffect(() => {
+        const root = document.documentElement
+        if (snapshot.topbar === 'compact') root.setAttribute('data-bnv-topbar', 'compact')
+        else root.removeAttribute('data-bnv-topbar')
+        return () => root.removeAttribute('data-bnv-topbar')
+      }, [snapshot.topbar])
+      return h(React.Fragment, null,
+        h('style', { key: 'bnv-style' }, CSS + nameCss(snapshot.styles) + projectIconCss(snapshot.icons)
+          + itemColorCss(snapshot.itemColors)),
+        dialog === null ? null : h('div', {
+          key: 'bnv-backdrop',
+          className: 'bnv-backdrop',
+          onMouseDown: (event) => { if (event.target === event.currentTarget && dialog.kind === 'delete') closeDialog() },
+        }, dialog.kind === 'icon' ? h(IconDialog, { key: 'icon' }) : h(DeleteDialog, { key: 'delete', dialog })),
+        snapshot.notice === null ? null : h(Toast, { key: snapshot.notice.id, notice: snapshot.notice }))
+    }
+
+    function IconDialog() {
+      const snapshot = useSnapshot()
+      const dialog = snapshot.dialog
+      const [error, setError] = React.useState(null)
+      useEscape(closeDialog)
+      const current = iconSpec(snapshot.icons, dialog.scope, dialog.targetId)
+      const itemColor = itemColorOf(snapshot.itemColors, dialog.scope, dialog.targetId)
+      const name = dialog.targetName || t('icon.untitled')
+      const choose = (spec) => {
+        setError(null)
+        if (!setIcon(dialog.scope, dialog.targetId, spec)) setError(t('icon.err.storage'))
+      }
+      const upload = async (file) => {
+        if (file === undefined) return
+        if (!file.type.startsWith('image/')) {
+          setError(t('icon.err.notImage'))
+          return
+        }
+        try {
+          choose(`data:${await downscale(file)}`)
+        } catch {
+          setError(t('icon.err.read'))
+        }
+      }
+      return h('div', { className: 'bnv-dialog', role: 'dialog', 'aria-modal': 'true', 'aria-label': t('icon.aria') },
+        h('h2', null, t('icon.title')),
+        h('p', null, t(dialog.scope === 'project' ? 'icon.projectTarget' : 'icon.chatTarget', { name })),
+        h('div', { className: 'bnv-icon-block' },
+          h('span', { className: 'bnv-group-label' }, t('icon.label')),
+          h('div', { className: 'bnv-icon-grid' },
+            ...(current === undefined ? [] : [h('span', { key: 'current', className: 'bnv-icon-choice', 'aria-hidden': true }, glyph(current, 16))]),
+            ...BUILTIN.map(icon => h('button', {
+              key: icon.id,
+              type: 'button',
+              className: 'bnv-icon-choice',
+              title: icon.title[currentLanguage()],
+              'aria-label': icon.title[currentLanguage()],
+              'aria-pressed': current === `builtin:${icon.id}` ? 'true' : 'false',
+              onClick: () => choose(`builtin:${icon.id}`),
+            }, glyph(`builtin:${icon.id}`, 16))),
+            h('label', { className: 'bnv-upload' }, t('icon.upload'),
+              h('input', {
+                type: 'file',
+                accept: 'image/*',
+                onChange: (event) => { void upload(event.target.files?.[0]); event.target.value = '' },
+              })),
+            ...(current === undefined ? [] : [h('button', {
+              key: 'clear',
+              type: 'button',
+              className: 'bnv-icon-choice bnv-icon-choice-danger',
+              onClick: () => { setError(null); removeIcon(dialog.scope, dialog.targetId) },
+            }, t('icon.remove'))])),
+          error === null ? null : h('p', { className: 'bnv-error', role: 'alert' }, error)),
+        h('div', { className: 'bnv-icon-block' },
+          h('span', { className: 'bnv-group-label' }, t('icon.color.label')),
+          h('div', { className: 'bnv-icon-grid' },
+            h('input', {
+              type: 'color',
+              className: 'bnv-color',
+              title: t('icon.color.label'),
+              'aria-label': t('icon.color.label'),
+              value: itemColor ?? '#c7c9d1',
+              onChange: (event) => setItemColor(dialog.scope, dialog.targetId, event.target.value),
+            }),
+            ...(itemColor === undefined ? [] : [h('button', {
+              key: 'clear-color',
+              type: 'button',
+              className: 'bnv-icon-choice bnv-icon-choice-danger',
+              onClick: () => clearItemColor(dialog.scope, dialog.targetId),
+            }, t('icon.color.clear'))]))),
+        h('div', { className: 'bnv-actions' },
+          h('button', { type: 'button', className: 'bnv-btn', onClick: closeDialog }, t('icon.done'))))
+    }
+
+    function countSuffix(count) {
+      if (typeof count !== 'number' || count <= 0) return ''
+      if (currentLanguage() === 'ru') {
+        const mod10 = count % 10
+        const mod100 = count % 100
+        const key = mod10 === 1 && mod100 !== 11
+          ? 'delete.count.one'
+          : mod10 >= 2 && mod10 <= 4 && (mod100 < 12 || mod100 > 14) ? 'delete.count.few' : 'delete.count.many'
+        return t(key, { n: count })
+      }
+      return t(count === 1 ? 'delete.count.one' : 'delete.count.many', { n: count })
+    }
+
+    function DeleteDialog({ dialog }) {
+      const [busy, setBusy] = React.useState(false)
+      const [error, setError] = React.useState(null)
+      const cancelRef = React.useRef(null)
+      React.useEffect(() => { cancelRef.current?.focus() }, [])
+      useEscape(() => { if (!busy) closeDialog() })
+      const isProject = dialog.target === 'workspace'
+      const name = dialog.title || t('icon.untitled')
+      const confirm = async () => {
+        setBusy(true)
+        setError(null)
+        const outcome = await runDelete(dialog)
+        if (outcome.error !== undefined) {
+          setError(outcome.error)
+          setBusy(false)
+          return
+        }
+        removeIcon(dialog.target === 'workspace' ? 'project' : 'chat', dialog.id)
+        clearItemColor(dialog.target === 'workspace' ? 'project' : 'chat', dialog.id)
+        closeDialog()
+        notify(outcome.text)
+      }
+      return h('div', { className: 'bnv-dialog', role: 'dialog', 'aria-modal': 'true', 'aria-label': t('delete.aria') },
+        h('h2', null, t(isProject ? 'delete.project.title' : 'delete.chat.title')),
+        h('p', null, isProject
+          ? t('delete.project.body', { name, count: countSuffix(dialog.count) })
+          : t('delete.chat.body', { name })),
+        error === null ? null : h('p', { className: 'bnv-error', role: 'alert' }, error),
+        h('div', { className: 'bnv-actions' },
+          h('button', { ref: cancelRef, type: 'button', className: 'bnv-btn', disabled: busy, onClick: closeDialog }, t('delete.cancel')),
+          h('button', { type: 'button', className: 'bnv-btn bnv-btn-danger', disabled: busy, onClick: confirm }, busy ? t('delete.busy') : t('delete.confirm'))))
+    }
+
+    function Toast({ notice }) {
+      React.useEffect(() => {
+        const timer = setTimeout(() => update({ notice: null }), 5000)
+        return () => clearTimeout(timer)
+      }, [])
+      return h('div', { className: 'bnv-toast', role: 'status' }, notice.text)
+    }
+
+    function downscale(file) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader()
+        reader.onerror = () => reject(new Error('read'))
+        reader.onload = () => {
+          const image = new Image()
+          image.onerror = () => reject(new Error('decode'))
+          image.onload = () => {
+            const limit = 64
+            const scale = Math.min(1, limit / Math.max(image.width, image.height))
+            const canvas = document.createElement('canvas')
+            canvas.width = Math.max(1, Math.round(image.width * scale))
+            canvas.height = Math.max(1, Math.round(image.height * scale))
+            const context = canvas.getContext('2d')
+            if (context === null) {
+              reject(new Error('canvas'))
+              return
+            }
+            context.drawImage(image, 0, 0, canvas.width, canvas.height)
+            resolve(canvas.toDataURL('image/png'))
+          }
+          image.src = String(reader.result)
+        }
+        reader.readAsDataURL(file)
+      })
+    }
+
+    function workspaceSnapshot() {
+      if (runtime === null) return undefined
+      const workspaces = runtime.get('workspaces')
+      if (workspaces === undefined || workspaces === null || workspaces.list === undefined) return undefined
+      return workspaces.list.getSnapshot()
+    }
+
+    function workspaceOf(workspaceId) {
+      const snapshot = workspaceSnapshot()
+      if (snapshot === undefined || !Array.isArray(snapshot.items)) return undefined
+      return snapshot.items.find(item => item.workspaceId === workspaceId)
+    }
+
+    async function runDelete(dialog) {
+      if (runtime === null) return { error: t('delete.notActive') }
+      const remote = runtime.get('remote')
+      const sessions = runtime.get('sessions')
+      if (remote === undefined || remote === null || sessions === undefined || sessions === null || sessions.list === undefined) {
+        return { error: t('delete.offline') }
+      }
+      const list = sessions.list.getSnapshot()
+      const receiver = list.ids.find(id => ((list.byId[id]?.retainedBy?.mainView) ?? 0) > 0)
+      if (receiver === undefined) return { error: t('delete.needOpenChat') }
+      if (dialog.target === 'session' && receiver === dialog.id) return { error: t('delete.openChat') }
+      if (dialog.target === 'workspace') {
+        const workspace = workspaceOf(dialog.id)
+        if (workspace !== undefined && Array.isArray(workspace.sessionIds) && workspace.sessionIds.includes(receiver)) {
+          return { error: t('delete.openProject') }
+        }
+      }
+      const line = `/bnv-delete ${dialog.target === 'workspace' ? 'project' : 'session'} ${dialog.id} ${currentLanguage()}`
+      try {
+        const result = await remote.commands.execute(receiver, line, [])
+        if (result === undefined || result === null || result.ok === false) {
+          const message = result?.error?.message
+          return { error: typeof message === 'string' && message.length > 0 ? message : t('delete.failed') }
+        }
+        const commandResult = result.value?.result
+        if (commandResult?.kind === 'error') return { error: commandResult.text || t('delete.failed') }
+        return { text: commandResult?.text || t('icon.done') }
+      } catch (error) {
+        return { error: String(error instanceof Error ? error.message : error) }
+      }
+    }
+
+    return {
+      inject: ['slots', 'remote', 'remote.commands'],
+      apply(ctx) {
+        runtime = ctx
+        const slots = ctx.get('slots')
+        if (slots === undefined || slots === null) return
+
+        const setupLocale = (locale) => {
+          if (locale === undefined || locale === null || localeService === locale) return
+          localeService = locale
+          try { locale.register('bnv-workspace', 'en', EN) } catch { /* already registered by an earlier generation */ }
+          try { locale.register('bnv-workspace', 'ru', RU) } catch { /* already registered by an earlier generation */ }
+          translate = locale.bind('bnv-workspace')
+          ctx.effect(() => locale.subscribe(() => update({})), 'bnv-workspace: locale change')
+          ctx.effect(() => {
+            const workspaceT = locale.bind('workspace')
+            const labelNode = () => {
+              const header = document.querySelector('[data-sidebar-workspace-header]')
+              if (header === null) return null
+              const source = workspaceT('section.workspaces')
+              if (typeof source !== 'string' || source.length === 0) return null
+              for (const node of header.querySelectorAll('span')) {
+                if (node.childElementCount === 0 && node.textContent === source) return node
+              }
+              return null
+            }
+            const applyLabel = () => {
+              const label = labelNode()
+              if (label === null) return
+              const target = t('workspace.renamed')
+              if (target !== workspaceT('section.workspaces')) label.textContent = target
+            }
+            const timer = setInterval(applyLabel, 300)
+            applyLabel()
+            return () => {
+              clearInterval(timer)
+              const label = labelNode()
+              if (label === null) return
+              if (label.textContent === t('workspace.renamed')) label.textContent = workspaceT('section.workspaces')
+            }
+          }, 'bnv-workspace: workspaces section label')
+        }
+        const localeNow = ctx.get('locale')
+        if (localeNow !== undefined && localeNow !== null) setupLocale(localeNow)
+        else {
+          let attempts = 0
+          const timer = setInterval(() => {
+            const locale = ctx.get('locale')
+            if (locale !== undefined && locale !== null) {
+              clearInterval(timer)
+              setupLocale(locale)
+            } else if (++attempts >= 20) clearInterval(timer)
+          }, 300)
+        }
+
+        slots.inject('sidebar.brand.name', () => {
+          let disposer = null
+          const sync = () => {
+            const want = store.topbar === 'compact'
+            if (want && disposer === null) {
+              try {
+                disposer = slots.register({
+                  name: 'sidebar.brand.name', priority: -1,
+        }, BrandCompactActions)
+              } catch {
+                disposer = null
+              }
+            } else if (!want && disposer !== null) {
+              disposer()
+              disposer = null
+            }
+          }
+          listeners.add(sync)
+          sync()
+          return () => {
+            listeners.delete(sync)
+            if (disposer !== null) {
+              disposer()
+              disposer = null
+            }
+          }
+        })
+
+        slots.inject('settings.launcher', () => {
+          let disposer = null
+          const sync = () => {
+            const want = store.topbar === 'compact'
+            if (want && disposer === null) {
+              try {
+                disposer = slots.register({ name: 'settings.launcher', priority: -1 }, SettingsLauncherCapture)
+              } catch {
+                disposer = null
+              }
+            } else if (!want && disposer !== null) {
+              disposer()
+              disposer = null
+            }
+          }
+          listeners.add(sync)
+          sync()
+          return () => {
+            listeners.delete(sync)
+            if (disposer !== null) {
+              disposer()
+              disposer = null
+            }
+          }
+        })
+
+        slots.inject('shell.overlay', () => slots.register({
+          name: 'shell.overlay', id: 'bnv-overlay', order: 100,
+        }, Overlay))
+        slots.inject('settings.section', () => slots.register({
+          name: 'settings.section', id: 'bnv-workspace-appearance', order: 35, label: () => t('settings.label'),
+        }, SettingsSection))
+        slots.inject('settings.section.icon', () => slots.register({
+          name: 'settings.section.icon', id: 'bnv-workspace-appearance', order: 0,
+        }, SectionIcon))
+        slots.inject('sidebar.session.row.leading', () => slots.register({
+          name: 'sidebar.session.row.leading', id: 'bnv-chat-icon', order: 10,
+        }, ChatIcon))
+        slots.inject('sidebar.session.action', () => slots.register({
+          name: 'sidebar.session.action', id: 'bnv-compact-topbar', order: 0,
+        }, NewSessionAction))
+        slots.inject('sidebar.workspaces.session.menu.item', () => slots.register({
+          name: 'sidebar.workspaces.session.menu.item', id: 'bnv-appearance-session', order: 850,
+        }, SessionAppearanceItem))
+        slots.inject('sidebar.workspaces.session.menu.item', () => slots.register({
+          name: 'sidebar.workspaces.session.menu.item', id: 'bnv-delete-forever', order: 900,
+        }, SessionDeleteItem))
+
+        const setupMenus = (attempt = 0) => {
+          const menus = ctx.get('contextMenus')
+          if (menus === undefined || menus === null) {
+            if (attempt < 20) setTimeout(() => setupMenus(attempt + 1), 250)
+            return
+          }
+          slots.inject('contextMenu.icon', () => slots.register({
+            name: 'contextMenu.icon', key: 'bnv-workspace.appearance',
+          }, Gear))
+          slots.inject('contextMenu.icon', () => slots.register({
+            name: 'contextMenu.icon', key: 'bnv-workspace.trash',
+          }, Trash))
+          ctx.effect(() => menus.register({
+            id: 'bnv-workspace.row-actions',
+            target: 'workspace',
+            order: 680,
+            resolve: (target) => {
+              const workspace = workspaceOf(target.workspaceId)
+              return [
+                {
+                  id: 'bnv-appearance-workspace',
+                  label: t('menu.customize'),
+                  icon: { key: 'bnv-workspace.appearance' },
+                  run: () => requestIcon('project', target.workspaceId, target.displayTitle),
+                },
+                {
+                  id: 'bnv-delete-workspace',
+                  label: t('menu.delete'),
+                  icon: { key: 'bnv-workspace.trash' },
+                  separatorBefore: true,
+                  run: () => requestDelete(
+                    'workspace',
+                    target.workspaceId,
+                    target.displayTitle,
+                    workspace?.sessionIds?.length,
+                  ),
+                },
+              ]
+            },
+          }), 'bnv-workspace: project menu')
+        }
+        setupMenus()
+      },
+    }
+  },
+})

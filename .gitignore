@@ -1,0 +1,12 @@
+node_modules/
+*.log
+npm-debug.log*
+.env
+.env.*
+coverage/
+test-results/
+playwright-report/
+browser-screenshots/
+.DS_Store
+Thumbs.db
+*.tgz

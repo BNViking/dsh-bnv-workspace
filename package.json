@@ -1,0 +1,46 @@
+{
+  "name": "@bnviking/dsh-bnv-workspace",
+  "version": "0.4.0",
+  "description": "Name styling, per-row icons, and permanent chat/project deletion for the DeepSeek Harness workspace sidebar.",
+  "license": "MIT",
+  "author": "BNViking",
+  "keywords": ["dsh", "deepseek-harness", "plugin", "sidebar", "workspace"],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/BNViking/dsh-bnv-workspace.git"
+  },
+  "homepage": "https://github.com/BNViking/dsh-bnv-workspace#readme",
+  "bugs": {
+    "url": "https://github.com/BNViking/dsh-bnv-workspace/issues"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "type": "module",
+  "exports": {
+    ".": "./index.js",
+    "./client": "./client.js",
+    "./locale/*.json": "./locale/*.json",
+    "./icon": "./icon.svg"
+  },
+  "files": [
+    "index.js",
+    "client.js",
+    "safety.js",
+    "cordis.patch.yml",
+    "locale/*.json",
+    "README.md",
+    "icon.svg"
+  ],
+  "dsh": {
+    "bundle": { "patch": "./cordis.patch.yml" },
+    "client": {
+      "platform": "web",
+      "immediately": true,
+      "inject": [
+        "@deepseek-ai/dsh-client-ui-workspace",
+        "@deepseek-ai/dsh-client-ui-context-menu"
+      ]
+    }
+  }
+}
