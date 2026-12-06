@@ -1,86 +1,138 @@
-# Sidebar names and permanent delete
+# BNV WorkSpace
 
-A local DSH bundle for the workspace sidebar with two independent parts.
+[![CI](https://github.com/BNViking/dsh-bnv-workspace/actions/workflows/ci.yml/badge.svg)](https://github.com/BNViking/dsh-bnv-workspace/actions/workflows/ci.yml)
+[![npm](https://img.shields.io/npm/v/@bnviking/dsh-bnv-workspace.svg)](https://www.npmjs.com/package/@bnviking/dsh-bnv-workspace)
+![platform](https://img.shields.io/badge/platform-DSH%20web%20%7C%20desktop-blue)
 
-## Name display (global)
+English · [Русский ниже](#русский)
 
-**Settings → BNV WorkSpace** holds the shared look of every chat title and
-every project title. The page states that these settings are common to all
-chats and all projects. It has three tabs — **General**, then **Projects**, then
-**Chats**. The last two store their settings separately, apply instantly, and
-are kept in the browser's `localStorage`:
+## What it gives you
 
-- case: as is / uppercase / lowercase / capitalize
-- font: as in DSH / monospace / serif, or any installed family (Arial, Times New
-  Roman, …) picked from the list; the list is filled from the system's local
-  fonts when the browser exposes them, with a common-font fallback
-- weight: as is / medium / bold
-- color: as in DSH / accent / muted, or any custom text color picked with the swatch
-- size: 60 % to 130 % in 10 % steps
-- letter spacing: as is / narrow / wide
+BNV WorkSpace turns the DeepSeek Harness sidebar into a tidy workspace: readable chat and project names, a compact top bar, per-row icons and colors, and truly permanent deletion of chats and projects.
 
-**Reset** (right of a separator, after a confirmation) returns the active tab to
-the DSH default. With no changes the sidebar looks exactly like the shipped one.
+- **Styled names** — case, font family (any installed family), weight, color (including a custom one), size 60–130 %, and letter spacing, configured separately for all chats and all projects.
+- **Compact top bar** — one right-aligned row with the logo, New session, the panel section icons (Plugins, Automation tasks, Context overview, …), and Settings. The shipped vertical panel list and the wide New session row are hidden; the collapsed rail keeps its icons.
+- **Per-row identity** — the “…” menu of a chat or a project offers **Customize view…**: a built-in icon, your own image (downscaled to 64 px), and a text color that overrides the shared one for that row only.
+- **Permanent deletion** — **Delete forever…** erases the chat log (and every subagent session) from disk, or a project with all chats inside. There is no trash and no undo; the project folder on disk is left untouched.
+- **“Projects” naming** — the shipped “Workspaces” section title is displayed as “Projects”.
+- **Russian and English UI** — Russian when DSH is Russian, English otherwise.
 
-### General: panel top menu
+## Install
 
-The **General** tab chooses the sidebar's top menu. **Default** keeps the
-shipped row: a wide New session button above the panel sections. **Compact**
-puts New session as a single icon right after the DeepSeek logo and leaves a
-row of the panel section icons in that same top row — icons only, no labels,
-each opening its panel. The built-in panel list and its More menu are hidden in
-compact mode; the collapsed rail keeps the shipped panel icons. Compact is the
-default for a fresh install; the choice is stored in `localStorage`.
+Inside DeepSeek Harness open **Plugins → Add plugin** and paste:
 
-The compact top row is right-aligned: New session, the panel icons, and a
-Settings icon that replaces the sidebar-foot account launcher and opens the
-Settings panel.
+```text
+@bnviking/dsh-bnv-workspace
+```
 
-The sidebar's built-in **Workspaces** section title is displayed as
-**Projects** (Russian: **Проекты**); the flat-list title is left untouched.
+The same operation from the plugin manager:
 
-All plugin text follows the active DSH language: Russian when DSH runs in
-Russian, English for every other language.
+```text
+plugin_manager action=install_bundle target="@bnviking/dsh-bnv-workspace"
+```
 
-### Icons (per row)
+Reload the page if the sidebar does not change immediately. Settings live under **Settings → BNV WorkSpace**; compact mode is the default.
 
-A chat row's **...** menu and a project header's **...** menu both offer
-**Customize view…** (RU: **Настроить вид…**), which assigns an icon and a text
-color to that exact chat or project:
-pick one of the built-in glyphs, upload an image (downscaled to 64 px and stored
-as a data URL), or remove the icon. The dialog only sets the icon — the label
-styling lives in Settings and is shared (the per-row color overrides it for that
-row only). A chat icon renders in the row's
-leading seat while the row is idle; a project icon replaces the folder glyph of
-that project's header. Icons live in the browser's `localStorage` and disappear
-with a deleted row.
+## Screenshots
 
-## Permanent delete
+Compact top bar — New session, panel sections, and Settings, right-aligned before the sidebar toggle:
 
-- A chat row's **...** menu offers **Delete permanently…** after the built-in
-  actions.
-- A project header's **...** menu offers the same action.
+![Compact top bar with New session, panel icons, and Settings](assets/compact-topbar.png)
 
-Each action asks for confirmation in its own dialog, then erases the
-session-owned directories of the chat and every subagent session below it from
-`<DSH_HOME>/sessions/...`, drops the ids from pin, archive, and project
-accounts, and — for a project — removes its registration from
-`storages/workspace.json`. The project folder on disk is never touched.
+## Network and files
 
-### Limitations
+- **No network requests, no telemetry.** The plugin works entirely on the machine.
+- Settings are stored in the browser profile’s `localStorage`: `dsh.bnv-workspace.styles.v2`, `dsh.bnv-workspace.icons.v1`, `dsh.bnv-workspace.item-colors.v1`, `dsh.bnv-workspace.general.v2`.
+- Deletion removes session log directories under `~/.dsh/sessions/<project>/<session>/` and cleans the matching references in `~/.dsh/storages/workspace.json`.
+- Deletion **does not** remove the project folder on disk, attachments, usage ledgers of other plugins, or search-index rows; those are listed under Limitations.
+- Deleting runs as the built-in command `/bnv-delete` in the currently open chat, so that chat’s log keeps a command row.
 
-- A chat that is currently open cannot be erased: the Host keeps a writer on
-  its log. The action refuses and asks you to switch to another chat first.
-- The plugin has no private Client-to-Host channel, so it uses the
-  authenticated `/api` RPC through the built-in `bnv-delete` command. The
-  command lifecycle is recorded in the chat that is open when you delete
-  something, and that chat must stay open for the action to run.
-- Attachment blobs live in a separate store (`~/.dsh/attachments`) and are not
-  swept, and derived search indexes may briefly retain an erased chat until
-  their next reconciliation.
+## Compatibility
 
-## Requirements
+- DeepSeek Harness **0.2.2-rc.5** with the Web client, JSONL session persistence, the workspace registry, and the commands service. Tested on Windows; other desktop platforms are expected but not verified.
+- Node.js **20 or newer** for the Host half (DSH ships its own runtime).
+- Local Font Access API is optional: when the browser does not grant it, a common-font fallback list is used.
+- The plugin depends on DSH internal slot names, `data-row-key` attributes, and a few CSS hooks; a DSH update can break the presentation until the selectors are adjusted.
 
-DSH with the JSONL session persistence backend and the workspace registry
-(`sessions`, `sessionPersistence`, `workspaceRegistry`, `commands`). Without
-them the Host half stays inactive.
+## Limitations
+
+- An open chat cannot be deleted (DSH keeps a writer); switch to another chat first.
+- Deletion needs at least one open chat and leaves the `/bnv-delete …` command row in it.
+- Attachments, third-party usage data, and the search index are not cleaned; the “forever” scope is the session logs and the workspace registry.
+- Per-row customization covers icon and text color only; font, size, case, and weight are shared per area.
+- No trash, no undo, no backups.
+- UI localization is Russian/English only; other locales fall back to English.
+
+## License
+
+MIT — see [LICENSE](LICENSE). Third-party notices are in [NOTICE](NOTICE).
+
+## Catalog permission
+
+This project authorizes [DSH Plugin](https://dsh-plugin.org/) to list this repository and display its plugin information.
+本项目授权 [DSH Plugin](https://dsh-plugin.org/) 收录本仓库，并在该站展示插件信息。
+
+---
+
+## Русский
+
+## Что это даёт
+
+BNV WorkSpace превращает боковую панель DeepSeek Harness в аккуратное рабочее место: читаемые имена чатов и проектов, компактная верхняя строка, иконки и цвета отдельных строк и безвозвратное удаление чатов и проектов.
+
+- **Оформление имён** — регистр, шрифт (любое установленное семейство), толщина, цвет (включая свой), размер 60–130 % и межбуквенный интервал; настраивается отдельно для всех чатов и всех проектов.
+- **Компактная верхняя строка** — одна строка, выровненная вправо: логотип, «Новая сессия», иконки разделов панели (Плагины, Задачи автоматизации, Обзор контекста, …) и «Настройки». Штатный вертикальный список разделов и широкая строка новой сессии скрыты; в свёрнутом рельсе иконки остаются.
+- **Своя строка** — в меню «…» у чата или проекта есть **Настроить вид…**: встроенная иконка, своя картинка (уменьшается до 64 px) и цвет подписи, который перекрывает общий только для этой строки.
+- **Удаление навсегда** — **Удалить навсегда…** стирает с диска журнал чата (вместе со всеми подсессиями) или проект со всеми чатами внутри. Корзины и отмены нет; папка проекта на диске остаётся.
+- **«Проекты»** — штатный заголовок «Рабочие пространства» показывается как «Проекты».
+- **Русский и английский интерфейс** — русский, когда DSH на русском, иначе английский.
+
+## Установка
+
+В DeepSeek Harness откройте **Plugins → Add plugin** и вставьте:
+
+```text
+@bnviking/dsh-bnv-workspace
+```
+
+Та же операция через менеджер плагинов:
+
+```text
+plugin_manager action=install_bundle target="@bnviking/dsh-bnv-workspace"
+```
+
+Если панель не изменилась, обновите страницу. Настройки — в **Настройки → BNV WorkSpace**; компактный режим включён по умолчанию.
+
+## Скриншоты
+
+Компактная верхняя строка — «Новая сессия», разделы и «Настройки» справа, перед кнопкой сворачивания:
+
+![Компактная верхняя строка: новая сессия, иконки разделов и настройки](assets/compact-topbar.png)
+
+## Сеть и файлы
+
+- **Сетевых запросов и телеметрии нет.** Плагин работает полностью на машине.
+- Настройки хранятся в `localStorage` профиля браузера: `dsh.bnv-workspace.styles.v2`, `dsh.bnv-workspace.icons.v1`, `dsh.bnv-workspace.item-colors.v1`, `dsh.bnv-workspace.general.v2`.
+- Удаление убирает каталоги журналов в `~/.dsh/sessions/<проект>/<сессия>/` и чистит ссылки в `~/.dsh/storages/workspace.json`.
+- Удаление **не** трогает папку проекта на диске, вложения, usage-реестры других плагинов и строки поискового индекса; это перечислено в ограничениях.
+- Удаление выполняется встроенной командой `/bnv-delete` в открытом чате, поэтому в его журнале остаётся строка команды.
+
+## Совместимость
+
+- DeepSeek Harness **0.2.2-rc.5** с Web-клиентом, JSONL-хранилищем сессий, реестром проектов и сервисом команд. Проверено на Windows; другие настольные платформы ожидаются, но не проверялись.
+- Node.js **20 или новее** для Host-половины (DSH использует свой рантайм).
+- Local Font Access API опционален: если браузер не даёт доступ, используется резервный список шрифтов.
+- Плагин опирается на внутренние имена слотов DSH, атрибуты `data-row-key` и несколько CSS-хуков; обновление DSH может сломать оформление до правки селекторов.
+
+## Ограничения
+
+- Открытый чат удалить нельзя (DSH держит writer); переключитесь на другой чат.
+- Для удаления нужен хотя бы один открытый чат; в нём остаётся строка команды `/bnv-delete …`.
+- Вложения, данные сторонних плагинов и поисковый индекс не чистятся; «навсегда» — это журналы сессий и реестр проектов.
+- Настройка отдельной строки — только иконка и цвет; шрифт, размер, регистр и толщина общие для области.
+- Корзины, отмены и резервных копий нет.
+- Локализация — русская и английская; остальные языки получают английский.
+
+## Лицензия
+
+MIT — см. [LICENSE](LICENSE). Оговорки и атрибуция — в [NOTICE](NOTICE).

@@ -1,20 +1,24 @@
 {
   "name": "@bnviking/dsh-bnv-workspace",
-  "version": "0.4.0",
-  "description": "Name styling, per-row icons, and permanent chat/project deletion for the DeepSeek Harness workspace sidebar.",
+  "version": "1.0.0",
+  "description": "Turns the DeepSeek Harness sidebar into a tidy workspace with styled names, per-row icons and colors, a compact top bar, and truly permanent chat and project deletion.",
   "license": "MIT",
   "author": "BNViking",
-  "keywords": ["dsh", "deepseek-harness", "plugin", "sidebar", "workspace"],
+  "private": false,
+  "keywords": ["dsh-plugin", "deepseek-harness", "sidebar", "workspace", "chat-management", "customization", "icons", "productivity"],
   "repository": {
     "type": "git",
     "url": "git+https://github.com/BNViking/dsh-bnv-workspace.git"
   },
-  "homepage": "https://github.com/BNViking/dsh-bnv-workspace#readme",
+  "homepage": "https://www.npmjs.com/package/@bnviking/dsh-bnv-workspace",
   "bugs": {
     "url": "https://github.com/BNViking/dsh-bnv-workspace/issues"
   },
   "publishConfig": {
     "access": "public"
+  },
+  "engines": {
+    "node": ">=20"
   },
   "type": "module",
   "exports": {
@@ -29,6 +33,10 @@
     "safety.js",
     "cordis.patch.yml",
     "locale/*.json",
+    "docs/",
+    "assets/",
+    "NOTICE",
+    "LICENSE",
     "README.md",
     "icon.svg"
   ],

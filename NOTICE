@@ -1,0 +1,15 @@
+BNV WorkSpace
+Copyright (c) 2026 BNViking
+
+This project is an independent plugin for DeepSeek Harness. It is not
+affiliated with, endorsed by, or sponsored by DeepSeek. "DeepSeek Harness"
+and related names and marks are the property of their respective owners.
+
+No third-party source code is included in this repository. The plugin uses
+the plugin APIs and internal service contracts of the installed DeepSeek
+Harness version it targets; compatibility is limited to the versions listed
+in the README.
+
+The MIT license in LICENSE covers the source code in this repository only.
+It does not grant rights to DeepSeek Harness itself or to third-party
+packages that DeepSeek Harness may load.
