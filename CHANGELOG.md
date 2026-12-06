@@ -2,6 +2,16 @@
 
 Формат — [Keep a Changelog](https://keepachangelog.com/ru/1.0.0/), версии — [Semantic Versioning](https://semver.org/lang/ru/).
 
+## [1.0.2] — 2026-12-06
+
+### Исправлено
+
+- Скриншот компактной верхней строки заменён на актуальный: логотип, «Новая сессия», иконки разделов и «Настройки». URL изображения привязан к тегу `v1.0.2`.
+
+### Изменено
+
+- Версия пакета — `1.0.2`; функциональность не менялась.
+
 ## [1.0.1] — 2026-12-06
 
 ### Исправлено
@@ -56,6 +66,7 @@
 
 ### English summary
 
+- **1.0.2** — replaced the compact top bar screenshot with the current one (logo, New session, panel sections, Settings); the image URL is pinned to `v1.0.2`. No functional changes.
 - **1.0.1** — the README screenshot now uses an absolute tag-pinned URL, so it renders on npmjs.com as well as on GitHub; no functional changes.
 - **1.0.0** — first stable public release: bilingual README and `docs/DETAIL.md`, CHANGELOG, NOTICE, GitHub Actions CI on Ubuntu/Windows with Node 20/22, package metadata for npm, GitHub topics, release `v1.0.0`, screenshot in `assets/`. No functional code changes since 0.4.0.
 - **0.4.0** — settings page with shared name styling and installed-font selection, compact right-aligned top bar, per-row icon and color, permanent chat/project deletion via a Host command, Russian/English localization, and fixes for the settings crash, invisible selected controls, empty panel icons, the missing compact New session button, the `remote.commands` inject error, and the leftover account launcher.
