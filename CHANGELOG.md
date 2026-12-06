@@ -2,6 +2,13 @@
 
 Формат — [Keep a Changelog](https://keepachangelog.com/ru/1.0.0/), версии — [Semantic Versioning](https://semver.org/lang/ru/).
 
+## [1.0.3] — 2026-12-06
+
+### Изменено
+
+- Имя плагина в списке плагинов — **BNV WorkSpace** (локализованный `meta.title` в `locale/en.json` и `locale/ru.json`).
+- Иконка плагина заменена на фирменную (WebP, 1700×1700, 158 КиБ); экспорт `./icon` и `files` указывают на `icon.webp`.
+
 ## [1.0.2] — 2026-12-06
 
 ### Исправлено
@@ -66,6 +73,7 @@
 
 ### English summary
 
+- **1.0.3** — the plugin list now shows **BNV WorkSpace** (`meta.title` in both locales) and the new Viking icon (`icon.webp`, 1700×1700, 158 KiB); no functional changes.
 - **1.0.2** — replaced the compact top bar screenshot with the current one (logo, New session, panel sections, Settings); the image URL is pinned to `v1.0.2`. No functional changes.
 - **1.0.1** — the README screenshot now uses an absolute tag-pinned URL, so it renders on npmjs.com as well as on GitHub; no functional changes.
 - **1.0.0** — first stable public release: bilingual README and `docs/DETAIL.md`, CHANGELOG, NOTICE, GitHub Actions CI on Ubuntu/Windows with Node 20/22, package metadata for npm, GitHub topics, release `v1.0.0`, screenshot in `assets/`. No functional code changes since 0.4.0.

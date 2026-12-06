@@ -1,6 +1,6 @@
 {
   "name": "@bnviking/dsh-bnv-workspace",
-  "version": "1.0.2",
+  "version": "1.0.3",
   "description": "Turns the DeepSeek Harness sidebar into a tidy workspace with styled names, per-row icons and colors, a compact top bar, and truly permanent chat and project deletion.",
   "license": "MIT",
   "author": "BNViking",
@@ -25,7 +25,7 @@
     ".": "./index.js",
     "./client": "./client.js",
     "./locale/*.json": "./locale/*.json",
-    "./icon": "./icon.svg"
+    "./icon": "./icon.webp"
   },
   "files": [
     "index.js",
@@ -38,7 +38,7 @@
     "NOTICE",
     "LICENSE",
     "README.md",
-    "icon.svg"
+    "icon.webp"
   ],
   "dsh": {
     "bundle": { "patch": "./cordis.patch.yml" },

@@ -1,6 +1,6 @@
 {
   "meta": {
-    "title": "Sidebar names and permanent delete",
-    "description": "Restyle chat and project names in the workspace sidebar, and permanently erase chats or projects together with every chat inside them."
+    "title": "BNV WorkSpace",
+    "description": "A tidy DeepSeek Harness sidebar: styled names, per-row icons and colors, a compact top bar, and permanent chat and project deletion."
   }
 }
