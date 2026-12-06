@@ -37,7 +37,7 @@ Reload the page if the sidebar does not change immediately. Settings live under 
 
 Compact top bar — New session, panel sections, and Settings, right-aligned before the sidebar toggle:
 
-![Compact top bar with New session, panel icons, and Settings](assets/compact-topbar.png)
+![Compact top bar with New session, panel icons, and Settings](https://raw.githubusercontent.com/BNViking/dsh-bnv-workspace/v1.0.1/assets/compact-topbar.png)
 
 ## Network and files
 
@@ -107,7 +107,7 @@ plugin_manager action=install_bundle target="@bnviking/dsh-bnv-workspace"
 
 Компактная верхняя строка — «Новая сессия», разделы и «Настройки» справа, перед кнопкой сворачивания:
 
-![Компактная верхняя строка: новая сессия, иконки разделов и настройки](assets/compact-topbar.png)
+![Компактная верхняя строка: новая сессия, иконки разделов и настройки](https://raw.githubusercontent.com/BNViking/dsh-bnv-workspace/v1.0.1/assets/compact-topbar.png)
 
 ## Сеть и файлы
 
