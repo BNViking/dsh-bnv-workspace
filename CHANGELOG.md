@@ -2,6 +2,13 @@
 
 Формат — [Keep a Changelog](https://keepachangelog.com/ru/1.0.0/), версии — [Semantic Versioning](https://semver.org/lang/ru/).
 
+## [1.0.4] — 2026-12-08
+
+### Исправлено
+
+- Удаление больше не считает «открытым» любой чат, который DSH держит в памяти: проверка переведена на владение записью журнала (`sessionPersistence.open(id, 'write')`). Чат, который не пишется и не открыт в другом окне, теперь удаляется.
+- Если журнал действительно удерживается DSH, сообщение объясняет причину (другое окно или фоновая работа) и предлагает закрыть чат или перезапустить DSH.
+
 ## [1.0.3] — 2026-12-06
 
 ### Изменено
@@ -73,6 +80,7 @@
 
 ### English summary
 
+- **1.0.4** — permanent deletion now checks the session log's write ownership instead of the in-memory session store, so a retained or background-loaded chat no longer blocks deletion; a genuinely held log reports the real reason and suggests closing the window or restarting DSH.
 - **1.0.3** — the plugin list now shows **BNV WorkSpace** (`meta.title` in both locales) and the new Viking icon (`icon.webp`, 1700×1700, 158 KiB); no functional changes.
 - **1.0.2** — replaced the compact top bar screenshot with the current one (logo, New session, panel sections, Settings); the image URL is pinned to `v1.0.2`. No functional changes.
 - **1.0.1** — the README screenshot now uses an absolute tag-pinned URL, so it renders on npmjs.com as well as on GitHub; no functional changes.

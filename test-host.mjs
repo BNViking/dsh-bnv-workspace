@@ -45,10 +45,23 @@ function fakeCtx(env) {
     commands: {
       register: (definition) => { state.command = definition; return () => {} },
     },
-    sessions: { get: id => (state.live.has(id) ? {} : undefined) },
     sessionPersistence: {
       list: async () => state.snapshots,
       stat: async id => (state.files.has(id) ? { location: { path: state.files.get(id) } } : undefined),
+      open: async (id, access) => {
+        if (access !== 'write') return { close: async () => {} }
+        if (state.live.has(id)) {
+          const error = new Error('owned')
+          error.name = 'SessionAlreadyOwnedError'
+          throw error
+        }
+        if (!state.files.has(id)) {
+          const error = new Error('missing')
+          error.name = 'SessionPersistenceNotFoundError'
+          throw error
+        }
+        return { close: async () => {} }
+      },
     },
     workspaceRegistry: {
       get: id => (id === 'ws-1' ? workspace : undefined),

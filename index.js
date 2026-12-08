@@ -11,7 +11,7 @@ import { rm } from 'node:fs/promises'
 import { descendantsOf, safeSessionArtifact } from './safety.js'
 
 export const name = 'bnv-workspace'
-export const inject = ['commands', 'sessions', 'sessionPersistence', 'workspaceRegistry']
+export const inject = ['commands', 'sessionPersistence', 'workspaceRegistry']
 
 const SAFE_ID = /^[A-Za-z0-9][A-Za-z0-9._-]{0,199}$/
 const PLAIN_ID = /^[A-Za-z0-9_-]{1,160}$/
@@ -20,16 +20,16 @@ const TEXT = {
   en: {
     usage: 'Usage: /bnv-delete session <id> | project <id>',
     projectMissing: 'Project not found.',
-    openOne: 'This chat is open right now. Switch to another chat and try again.',
-    openMany: count => `An open chat is part of this deletion (${count}). Switch to another chat and try again.`,
+    openOne: 'This chat is still held by DSH (open in another window or running in the background). Close it or restart DSH and try again.',
+    openMany: count => `A chat held by DSH is part of this deletion (${count}). Close it or restart DSH and try again.`,
     chatDone: erased => `Chat deleted permanently: ${erased} log${erased === 1 ? '' : 's'} erased.`,
     projectDone: (title, chats, erased) => `Project “${title}” deleted permanently: ${chats} chat${chats === 1 ? '' : 's'} erased, ${erased} log${erased === 1 ? '' : 's'}. The project folder on disk was left untouched.`,
   },
   ru: {
     usage: 'Использование: /bnv-delete session <id> | project <id>',
     projectMissing: 'Проект не найден.',
-    openOne: 'Этот чат сейчас открыт. Переключитесь на другой чат и повторите удаление.',
-    openMany: count => `Среди удаляемых есть открытый чат (${count}). Переключитесь на другой чат и повторите.`,
+    openOne: 'Этот чат всё ещё удерживается DSH (открыт в другом окне или выполняется в фоне). Закройте его или перезапустите DSH и повторите.',
+    openMany: count => `Среди удаляемых есть чат, удерживаемый DSH (${count}). Закройте его или перезапустите DSH и повторите.`,
     chatDone: erased => `Чат удалён навсегда: стёрто журналов — ${erased}.`,
     projectDone: (title, chats, erased) => `Проект «${title}» удалён навсегда: стёрто чатов — ${chats}, журналов — ${erased}. Папка проекта на диске не тронута.`,
   },
@@ -60,8 +60,8 @@ async function eraseChat(ctx, id, text) {
   try {
     const snapshots = await storedSessions(ctx)
     const ids = [id, ...descendantsOf(snapshots, id)]
-    const open = ids.filter(candidate => ctx.sessions.get(candidate) !== undefined)
-    if (open.length > 0) return fail(openMessage(text, open.length))
+    const held = await heldByWriter(ctx, ids)
+    if (held.length > 0) return fail(openMessage(text, held.length))
     // Detach before the log disappears: workspace membership is derived from
     // the stored header, so a deleted session could keep a dangling id.
     await forgetReferences(ctx, ids)
@@ -85,8 +85,8 @@ async function eraseProject(ctx, id, text) {
       for (const descendant of descendantsOf(snapshots, root)) ids.add(descendant)
     }
     const targets = [...ids]
-    const open = targets.filter(candidate => ctx.sessions.get(candidate) !== undefined)
-    if (open.length > 0) return fail(openMessage(text, open.length))
+    const held = await heldByWriter(ctx, targets)
+    if (held.length > 0) return fail(openMessage(text, held.length))
     for (const candidate of targets) {
       await registry.unpinSession(candidate)
       await registry.unarchiveSession(candidate)
@@ -109,6 +109,33 @@ async function eraseProject(ctx, id, text) {
 async function storedSessions(ctx) {
   const snapshots = await ctx.sessionPersistence.list()
   return new Map(snapshots.map(snapshot => [snapshot.header.id, snapshot]))
+}
+
+/**
+ * A chat is deletable only when no writer owns its log. The in-memory session
+ * store is too broad: a merely retained or background-loaded session is not an
+ * open chat, and refusing on it blocks ordinary deletion.
+ * @param {string[]} ids
+ * @returns {Promise<string[]>} ids whose log still has a write owner.
+ */
+async function heldByWriter(ctx, ids) {
+  const held = []
+  for (const id of ids) {
+    try {
+      const handle = await ctx.sessionPersistence.open(id, 'write')
+      await handle.close()
+    } catch (error) {
+      if (error?.name === 'SessionAlreadyOwnedError') {
+        held.push(id)
+        continue
+      }
+      // A stored id can be absent from persistence while an agent still holds
+      // it; that case must not abort the whole deletion.
+      if (error?.name === 'SessionPersistenceNotFoundError') continue
+      throw error
+    }
+  }
+  return held
 }
 
 async function eraseAll(ctx, ids) {
