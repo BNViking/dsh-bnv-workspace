@@ -656,9 +656,9 @@ window.__ModuleLoader__.load({
     function sidebarCss(color, opacity) {
       if (!/^#[0-9a-f]{6}$/i.test(String(color))) return ''
       const value = opacity === '100' ? color : `color-mix(in srgb, ${color} ${opacity}%, transparent)`
-      const target = 'body,body[data-ds-dark-theme],'
-        + "html[data-platform='darwin'] body,html[data-platform='darwin'] body[data-ds-dark-theme]"
-      return `${target}{--dsw-specific-sidebar-fill:${value} !important}`
+      // Paint the sidebar root itself so the window frame and title row keep
+      // their theme color; they share the same theme token.
+      return `div:has(> div > [data-sidebar-scrollport]){background-color:${value} !important}`
     }
 
     function themeSidebarColor() {
