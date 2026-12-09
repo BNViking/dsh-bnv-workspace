@@ -14,6 +14,7 @@ window.__ModuleLoader__.load({
     const STYLE_KEY = 'dsh.bnv-workspace.styles.v2'
     const ICON_KEY = 'dsh.bnv-workspace.icons.v1'
     const COLOR_KEY = 'dsh.bnv-workspace.item-colors.v1'
+    const CHAT_STYLE_KEY = 'dsh.bnv-workspace.chat-styles.v1'
     const TOPBAR_KEY = 'dsh.bnv-workspace.general.v2'
     const DEFAULTS = Object.freeze({
       case: 'none', font: 'none', weight: 'none', color: 'none', colorCustom: '#c7c9d1', size: '100', tracking: 'none', indent: '8',
@@ -45,6 +46,10 @@ window.__ModuleLoader__.load({
       'settings.tab.projects': 'Projects',
       'settings.tab.chats': 'Chats',
       'settings.tab.general': 'General',
+      'settings.chat.section': 'Appearance of the selected chat',
+      'settings.chat.none': 'Open a chat to style its title.',
+      'settings.chat.target': 'Chat: {name}',
+      'settings.chat.reset': 'Use shared chat style',
       'settings.reset.projects': 'Reset project display settings',
       'settings.reset.chats': 'Reset chat display settings',
       'settings.err.storage': 'Could not save the settings in the browser.',
@@ -126,6 +131,10 @@ window.__ModuleLoader__.load({
       'settings.tab.projects': 'Проекты',
       'settings.tab.chats': 'Чаты',
       'settings.tab.general': 'Общие',
+      'settings.chat.section': 'Оформление выбранного чата',
+      'settings.chat.none': 'Откройте чат, чтобы настроить оформление его названия.',
+      'settings.chat.target': 'Чат: {name}',
+      'settings.chat.reset': 'Как у всех чатов',
       'settings.reset.projects': 'Сбросить настройки отображения проектов',
       'settings.reset.chats': 'Сбросить настройки отображения чатов',
       'settings.err.storage': 'Не удалось сохранить настройки в браузере.',
@@ -285,6 +294,16 @@ window.__ModuleLoader__.load({
       }
     }
 
+    function loadChatStyles(styles) {
+      const saved = loadJson(CHAT_STYLE_KEY)
+      const result = {}
+      for (const [id, value] of Object.entries(saved ?? {})) {
+        if (!/^[A-Za-z0-9_-]+$/.test(id)) continue
+        result[id] = normalizeStyle({ ...styles.chat, ...(value ?? {}) })
+      }
+      return result
+    }
+
     function loadIcons() {
       const saved = loadJson(ICON_KEY)
       return {
@@ -311,10 +330,12 @@ window.__ModuleLoader__.load({
       return ['0', '2', '4', '6', '8'].includes(String(saved?.rowGap)) ? String(saved.rowGap) : '2'
     }
 
+    const initialStyles = loadStyles()
     const store = {
-      styles: loadStyles(),
+      styles: initialStyles,
       icons: loadIcons(),
       itemColors: loadItemColors(),
+      chatStyles: loadChatStyles(initialStyles),
       topbar: loadTopbar(),
       rowGap: loadRowGap(),
       dialog: null,
@@ -370,6 +391,14 @@ window.__ModuleLoader__.load({
       }
       update({ itemColors: next })
       return true
+    }
+
+    function saveChatStyles(next) {
+      if (!persist(CHAT_STYLE_KEY, next)) {
+        update({ notice: { id: Date.now(), text: t('settings.err.storage') } })
+        return
+      }
+      update({ chatStyles: next })
     }
 
     function itemColorOf(itemColors, scope, id) {
@@ -546,6 +575,37 @@ window.__ModuleLoader__.load({
       return rules.join('')
     }
 
+    /**
+     * A full style for one exact chat. It is emitted after the shared chat
+     * rules, so every declared property wins for that row.
+     */
+    function chatStyleCss(chatStyles) {
+      const rules = []
+      for (const [id, style] of Object.entries(chatStyles)) {
+        if (!/^[A-Za-z0-9_-]+$/.test(id)) continue
+        const transform = style.case === 'upper' ? 'uppercase'
+          : style.case === 'lower' ? 'lowercase'
+            : style.case === 'capitalize' ? 'capitalize' : 'none'
+        let family = 'inherit'
+        if (style.font === 'mono') family = "ui-monospace,'Cascadia Mono',Consolas,monospace"
+        else if (style.font === 'serif') family = "Georgia,'Times New Roman',serif"
+        else if (typeof style.font === 'string' && style.font.startsWith(FAMILY_PREFIX)) {
+          const name = style.font.slice(FAMILY_PREFIX.length).replace(/["'\\]/g, '').trim()
+          if (name.length > 0) family = `"${name}"`
+        }
+        const weight = style.weight === 'medium' ? '500' : style.weight === 'bold' ? '700' : 'normal'
+        const color = style.color === 'accent' ? 'var(--dsw-alias-brand-primary)'
+          : style.color === 'muted' ? 'var(--dsw-alias-label-secondary)'
+            : /^#[0-9a-f]{6}$/i.test(String(style.color)) ? style.color : 'inherit'
+        const size = Number(style.size)
+        const tracking = style.tracking === 'narrow' ? '-0.02em' : style.tracking === 'wide' ? '0.04em' : 'normal'
+        rules.push(`[data-row-key="session:${id}"] > span:nth-child(2){`
+          + `text-transform:${transform};font-family:${family};font-weight:${weight};`
+          + `color:${color};font-size:${Number.isFinite(size) ? size : 100}%;letter-spacing:${tracking}}`)
+      }
+      return rules.join('')
+    }
+
     function itemColorCss(itemColors) {
       const rules = []
       for (const [id, color] of Object.entries(itemColors.sessions)) {
@@ -630,6 +690,9 @@ window.__ModuleLoader__.load({
       .bnv-settings-row:last-child{border-bottom:none}
       .bnv-settings-label{font-size:13px;line-height:20px;color:var(--dsw-alias-label-secondary)}
       .bnv-settings-hint{margin:0;font-size:12px;line-height:18px;color:var(--dsw-alias-label-secondary)}
+      .bnv-settings-subhead{margin:18px 0 10px;padding-top:14px;border-top:1px solid var(--dsw-alias-border-l1);font-size:13px;font-weight:600;color:var(--dsw-alias-label-primary)}
+      .bnv-settings-target{margin:0 0 8px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:12px;line-height:18px;color:var(--dsw-alias-label-secondary)}
+      .bnv-settings-actions{display:flex;justify-content:flex-end;padding-top:8px}
       .bnv-settings-footer{display:flex;align-items:center;justify-content:flex-end;flex-wrap:wrap;gap:12px;padding-top:12px;border-top:1px solid var(--dsw-alias-border-l1)}
       .bnv-confirm-text{font-size:13px;line-height:20px;color:var(--dsw-alias-label-primary)}
       .bnv-confirm-actions{display:flex;gap:8px}
@@ -814,8 +877,33 @@ window.__ModuleLoader__.load({
         }).catch(() => {})
         return () => { alive = false }
       }, [])
+      const [activeChat, setActiveChat] = React.useState(null)
+      React.useEffect(() => {
+        const read = () => {
+          const sessions = runtime === null ? undefined : runtime.get('sessions')
+          const list = sessions?.list?.getSnapshot?.()
+          if (list === undefined || list === null) {
+            setActiveChat(null)
+            return
+          }
+          const row = Object.values(list.byId).find(item => (item.retainedBy?.mainView ?? 0) > 0)
+          setActiveChat(row === undefined ? null : {
+            id: row.id,
+            title: row.displayTitle ?? row.title ?? row.id,
+          })
+        }
+        read()
+        const sessions = runtime === null ? undefined : runtime.get('sessions')
+        const unsubscribe = sessions?.list?.subscribe?.(read)
+        return () => { if (typeof unsubscribe === 'function') unsubscribe() }
+      }, [])
       const style = snapshot.styles[tab] ?? { ...DEFAULTS }
-      const set = (key, value) => saveStyles({ ...snapshot.styles, [tab]: { ...style, [key]: value } })
+      const set = (key, value) => {
+        const patch = key === 'color' && /^#[0-9a-f]{6}$/i.test(String(value))
+          ? { color: value, colorCustom: value }
+          : { [key]: value }
+        saveStyles({ ...snapshot.styles, [tab]: { ...style, ...patch } })
+      }
       const pickTab = (key) => { setTab(key); setConfirming(false) }
       const tabs = h('div', { className: 'bnv-tabs', role: 'tablist' },
         ...TABS.map(entry => h('button', {
@@ -828,46 +916,72 @@ window.__ModuleLoader__.load({
         },
         h('span', { className: 'bnv-tab-icon', 'aria-hidden': true }, strokeGlyph(entry.icon, 16)),
         t(entry.label))))
-      const fontChoices = [
-        ['none', t('opt.font.default')],
-        ['mono', t('opt.font.mono')],
-        ['serif', t('opt.font.serif')],
-        ...fonts.map(name => [FAMILY_PREFIX + name, name]),
-      ]
-      if (!fontChoices.some(([value]) => value === style.font)) {
-        fontChoices.push([style.font, String(style.font).slice(FAMILY_PREFIX.length)])
+      const renderGroupRows = (styleValue, onSet, groups) => {
+        const fontChoices = [
+          ['none', t('opt.font.default')],
+          ['mono', t('opt.font.mono')],
+          ['serif', t('opt.font.serif')],
+          ...fonts.map(name => [FAMILY_PREFIX + name, name]),
+        ]
+        if (!fontChoices.some(([value]) => value === styleValue.font)) {
+          fontChoices.push([styleValue.font, String(styleValue.font).slice(FAMILY_PREFIX.length)])
+        }
+        return h('div', { className: 'bnv-settings-scope' },
+          ...groups.map(group => h('div', { className: 'bnv-settings-row', key: group.key },
+            h('span', { className: 'bnv-settings-label' }, t(group.label)),
+            group.key === 'font'
+              ? h('select', {
+                className: 'bnv-select',
+                'aria-label': t('group.font'),
+                value: styleValue.font,
+                onChange: (event) => onSet('font', event.target.value),
+              }, ...fontChoices.map(([value, label]) => h('option', { key: value, value }, label)))
+              : h('div', { className: 'bnv-chips' },
+                ...group.options.map(([value, label]) => h('button', {
+                  key: value,
+                  type: 'button',
+                  className: 'bnv-chip',
+                  'aria-pressed': styleValue[group.key] === value ? 'true' : 'false',
+                  onClick: () => onSet(group.key, value),
+                }, group.literal === true ? label : t(label))),
+                group.key === 'color' ? h('input', {
+                  key: 'color-custom',
+                  type: 'color',
+                  className: 'bnv-color',
+                  title: t('opt.color.custom'),
+                  'aria-label': t('opt.color.custom'),
+                  'data-active': /^#[0-9a-f]{6}$/i.test(styleValue.color) ? 'true' : 'false',
+                  value: styleValue.colorCustom,
+                  onChange: (event) => onSet('color', event.target.value),
+                }) : null))))
       }
-      const styleRows = h('div', { className: 'bnv-settings-scope' },
-        ...GROUPS.filter(group => group.key !== 'indent' || tab === 'chat').map(group => h('div', { className: 'bnv-settings-row', key: group.key },
-          h('span', { className: 'bnv-settings-label' }, t(group.label)),
-          group.key === 'font'
-            ? h('select', {
-              className: 'bnv-select',
-              'aria-label': t('group.font'),
-              value: style.font,
-              onChange: (event) => set('font', event.target.value),
-            }, ...fontChoices.map(([value, label]) => h('option', { key: value, value }, label)))
-            : h('div', { className: 'bnv-chips' },
-              ...group.options.map(([value, label]) => h('button', {
-                key: value,
-                type: 'button',
-                className: 'bnv-chip',
-                'aria-pressed': style[group.key] === value ? 'true' : 'false',
-                onClick: () => set(group.key, value),
-              }, group.literal === true ? label : t(label))),
-              group.key === 'color' ? h('input', {
-                key: 'color-custom',
-                type: 'color',
-                className: 'bnv-color',
-                title: t('opt.color.custom'),
-                'aria-label': t('opt.color.custom'),
-                'data-active': /^#[0-9a-f]{6}$/i.test(style.color) ? 'true' : 'false',
-                value: style.colorCustom,
-                onChange: (event) => saveStyles({
-                  ...snapshot.styles,
-                  [tab]: { ...style, color: event.target.value, colorCustom: event.target.value },
-                }),
-              }) : null))))
+      const styleRows = renderGroupRows(style, set, GROUPS.filter(group => group.key !== 'indent' || tab === 'chat'))
+      const selectedStyle = activeChat === null
+        ? null
+        : snapshot.chatStyles[activeChat.id] ?? snapshot.styles.chat ?? { ...DEFAULTS }
+      const setSelected = (key, value) => {
+        if (activeChat === null) return
+        const base = snapshot.chatStyles[activeChat.id] ?? snapshot.styles.chat ?? { ...DEFAULTS }
+        const patch = key === 'color' && /^#[0-9a-f]{6}$/i.test(String(value))
+          ? { color: value, colorCustom: value }
+          : { [key]: value }
+        saveChatStyles({ ...snapshot.chatStyles, [activeChat.id]: normalizeStyle({ ...base, ...patch }) })
+      }
+      const resetSelected = () => {
+        if (activeChat === null) return
+        const next = { ...snapshot.chatStyles }
+        delete next[activeChat.id]
+        saveChatStyles(next)
+      }
+      const selectedSection = tab !== 'chat' ? null : h(React.Fragment, null,
+        h('div', { className: 'bnv-settings-subhead' }, t('settings.chat.section')),
+        activeChat === null
+          ? h('p', { className: 'bnv-settings-hint' }, t('settings.chat.none'))
+          : h(React.Fragment, null,
+            h('div', { className: 'bnv-settings-target' }, t('settings.chat.target', { name: activeChat.title })),
+            renderGroupRows(selectedStyle, setSelected, GROUPS.filter(group => group.key !== 'indent')),
+            snapshot.chatStyles[activeChat.id] === undefined ? null : h('div', { className: 'bnv-settings-actions' },
+              h('button', { type: 'button', className: 'bnv-btn', onClick: resetSelected }, t('settings.chat.reset')))))
       const generalRows = h('div', { className: 'bnv-settings-scope' },
         h('div', { className: 'bnv-settings-row' },
           h('span', { className: 'bnv-settings-label' }, t('general.topbar.label')),
@@ -914,7 +1028,7 @@ window.__ModuleLoader__.load({
         h('h2', { className: 'bnv-settings-title' }, t('settings.title')),
         h('p', { className: 'bnv-settings-intro' }, t('settings.intro')),
         tabs,
-        tab === 'general' ? generalRows : styleRows,
+        tab === 'general' ? generalRows : h(React.Fragment, null, styleRows, selectedSection),
         reset)
     }
 
@@ -934,7 +1048,8 @@ window.__ModuleLoader__.load({
       }, [snapshot.topbar])
       return h(React.Fragment, null,
         h('style', { key: 'bnv-style' }, CSS + nameCss(snapshot.styles) + projectIconCss(snapshot.icons)
-          + itemColorCss(snapshot.itemColors) + rowGapCss(snapshot.rowGap)),
+          + itemColorCss(snapshot.itemColors) + chatStyleCss(snapshot.chatStyles)
+          + rowGapCss(snapshot.rowGap)),
         dialog === null ? null : h('div', {
           key: 'bnv-backdrop',
           className: 'bnv-backdrop',

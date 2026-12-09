@@ -2,6 +2,12 @@
 
 Формат — [Keep a Changelog](https://keepachangelog.com/ru/1.0.0/), версии — [Semantic Versioning](https://semver.org/lang/ru/).
 
+## [1.4.0] — 2026-12-09
+
+### Добавлено
+
+- Во вкладке «Чаты» — подраздел **«Оформление выбранного чата»**: все параметры названия (регистр, шрифт, толщина, цвет, размер, интервал) для чата, который открыт сейчас. Настройка хранится по id чата, применяется к его названию и переопределяет общие настройки чатов; кнопка «Как у всех чатов» возвращает наследование.
+
 ## [1.3.1] — 2026-12-09
 
 ### Исправлено
@@ -114,6 +120,7 @@
 
 ### English summary
 
+- **1.4.0** — added **Selected chat appearance** to the Chats tab: all title parameters (case, font, weight, color, size, letter spacing) for the currently open chat, stored per chat and overriding the shared chat style; “Use shared chat style” resets it.
 - **1.3.1** — a log held by a cached DSH agent is now deleted immediately: the plugin attempts the real removal despite the writer (verified that the OS allows removing the open log), with the next-start queue kept only as a fallback for a genuine file lock.
 - **1.3.0** — a chat or project whose log is still held by DSH is now queued for deletion and erased on the next DSH start, so recently opened chats can be deleted despite the process keeping their agents cached; no public DSH API closes a cached agent.
 - **1.2.0** — added **Row spacing** to General (0/2/4/6/8 px, default 2), fixed the raw `group.indent` label with a local fallback, and made deletion retry the log write ownership for up to 1.8 s after switching chats.
