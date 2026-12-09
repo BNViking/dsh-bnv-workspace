@@ -2,6 +2,12 @@
 
 Формат — [Keep a Changelog](https://keepachangelog.com/ru/1.0.0/), версии — [Semantic Versioning](https://semver.org/lang/ru/).
 
+## [1.7.2] — 2026-12-09
+
+### Исправлено
+
+- Кривые эмодзи в наборе: HTML-сущности (`&zwj;`, `&hearts;`, `&diams;`, `&harr;`, `&copy;`, `&reg;`, `&trade;` и др.) не декодировались и попадали в данные как текст. Все 1639 значков пересобраны с корректными ZWJ-последовательностями.
+
 ## [1.7.1] — 2026-12-09
 
 ### Изменено
@@ -207,6 +213,7 @@
 
 ### English summary
 
+- **1.7.2** — fixed malformed emoji: HTML entities (`&zwj;`, `&hearts;`, `&diams;`, `&harr;`, `&copy;`, `&reg;`, `&trade;`, …) were kept literally; all 1639 icons are rebuilt with proper ZWJ sequences.
 - **1.7.1** — the emoji picker now contains all **1639 emoji** from the snipp.ru table, grouped into 11 localized sections (Smileys, Emotions, People, Animals, Nature, Food & drink, Travel & places, Activities & events, Objects, Symbols, Flags).
 - **1.7.0** — added an **emoji** icon picker (40 emoji) for chats and projects in “Customize view…”, and fixed the chat leading icon color: the shipped schedule mark and the plugin’s own icons now follow the title color.
 - **1.6.0** — the leading icon of a chat/project now uses the same color as its title, for the shared chat/project style, the selected-chat style, and the per-row color.
