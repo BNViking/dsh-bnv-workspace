@@ -2,6 +2,18 @@
 
 Формат — [Keep a Changelog](https://keepachangelog.com/ru/1.0.0/), версии — [Semantic Versioning](https://semver.org/lang/ru/).
 
+## [1.4.2] — 2026-12-09
+
+### Исправлено
+
+- **«Оформление выбранного чата»** теперь применяется к тому чату, который открыт в данный момент, и следует за переключением: выбрали другой чат — стиль применился к нему, прежний вернулся к общим настройкам. Раньше стиль запоминался за конкретным id.
+- Убрана надпись «Чат: …» из подраздела.
+- Настройки BNV WorkSpace открываются на вкладке **«Общие»** по умолчанию.
+
+### Изменено
+
+- Стиль выбранного чата хранится одним значением (`dsh.bnv-workspace.selected-chat-style.v1`); одиночный стиль из 1.4.0 переносится автоматически.
+
 ## [1.4.1] — 2026-12-09
 
 ### Исправлено
@@ -126,6 +138,7 @@
 
 ### English summary
 
+- **1.4.2** — the selected chat appearance now follows whichever chat is open (switching moves the style to the new chat, the previous one returns to shared settings); removed the “Chat: …” label; Settings opens on General by default. A single per-chat style from 1.4.0 is migrated.
 - **1.4.1** — row spacing now applies to every row, including the first row of each project group; the previous `:first-child` rule skipped rows living in different group containers, so the setting often had no visible effect.
 - **1.4.0** — added **Selected chat appearance** to the Chats tab: all title parameters (case, font, weight, color, size, letter spacing) for the currently open chat, stored per chat and overriding the shared chat style; “Use shared chat style” resets it.
 - **1.3.1** — a log held by a cached DSH agent is now deleted immediately: the plugin attempts the real removal despite the writer (verified that the OS allows removing the open log), with the next-start queue kept only as a fallback for a genuine file lock.
