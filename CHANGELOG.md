@@ -2,6 +2,12 @@
 
 Формат — [Keep a Changelog](https://keepachangelog.com/ru/1.0.0/), версии — [Semantic Versioning](https://semver.org/lang/ru/).
 
+## [1.4.1] — 2026-12-09
+
+### Исправлено
+
+- **Отступ между строками** теперь применяется ко всем строкам, включая первую строку каждой группы проекта. Раньше правило исключало `:first-child`, а строки живут в разных контейнерах групп, поэтому у многих строк отступ не менялся.
+
 ## [1.4.0] — 2026-12-09
 
 ### Добавлено
@@ -120,6 +126,7 @@
 
 ### English summary
 
+- **1.4.1** — row spacing now applies to every row, including the first row of each project group; the previous `:first-child` rule skipped rows living in different group containers, so the setting often had no visible effect.
 - **1.4.0** — added **Selected chat appearance** to the Chats tab: all title parameters (case, font, weight, color, size, letter spacing) for the currently open chat, stored per chat and overriding the shared chat style; “Use shared chat style” resets it.
 - **1.3.1** — a log held by a cached DSH agent is now deleted immediately: the plugin attempts the real removal despite the writer (verified that the OS allows removing the open log), with the next-start queue kept only as a fallback for a genuine file lock.
 - **1.3.0** — a chat or project whose log is still held by DSH is now queued for deletion and erased on the next DSH start, so recently opened chats can be deleted despite the process keeping their agents cached; no public DSH API closes a cached agent.

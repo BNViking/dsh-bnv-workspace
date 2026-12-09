@@ -622,9 +622,7 @@ window.__ModuleLoader__.load({
     function rowGapCss(value) {
       const gap = Number(value)
       if (!Number.isFinite(gap) || gap < 0 || gap > 8) return ''
-      const rows = '[data-row-key^="session:"]:not(:first-child),'
-        + '[data-row-key^="workspace:"]:not(:first-child),'
-        + '[data-row-key^="overflow:"]:not(:first-child)'
+      const rows = '[data-row-key^="session:"],[data-row-key^="workspace:"],[data-row-key^="overflow:"]'
       return `${rows}{margin-top:${gap}px}`
     }
 
