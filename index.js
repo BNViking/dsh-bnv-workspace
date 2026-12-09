@@ -121,19 +121,31 @@ async function storedSessions(ctx) {
 async function heldByWriter(ctx, ids) {
   const held = []
   for (const id of ids) {
-    try {
-      const handle = await ctx.sessionPersistence.open(id, 'write')
-      await handle.close()
-    } catch (error) {
-      if (error?.name === 'SessionAlreadyOwnedError') {
-        held.push(id)
-        continue
+    let owned = false
+    // Switching chats releases the previous view's writer asynchronously;
+    // retry briefly so an immediately-following deletion does not lose that race.
+    for (let attempt = 0; attempt < 12; attempt++) {
+      try {
+        const handle = await ctx.sessionPersistence.open(id, 'write')
+        await handle.close()
+        owned = false
+        break
+      } catch (error) {
+        if (error?.name === 'SessionAlreadyOwnedError') {
+          owned = true
+          await new Promise(resolve => setTimeout(resolve, 150))
+          continue
+        }
+        // A stored id can be absent from persistence while an agent still holds
+        // it; that case must not abort the whole deletion.
+        if (error?.name === 'SessionPersistenceNotFoundError') {
+          owned = false
+          break
+        }
+        throw error
       }
-      // A stored id can be absent from persistence while an agent still holds
-      // it; that case must not abort the whole deletion.
-      if (error?.name === 'SessionPersistenceNotFoundError') continue
-      throw error
     }
+    if (owned) held.push(id)
   }
   return held
 }

@@ -2,6 +2,17 @@
 
 Формат — [Keep a Changelog](https://keepachangelog.com/ru/1.0.0/), версии — [Semantic Versioning](https://semver.org/lang/ru/).
 
+## [1.2.0] — 2026-12-09
+
+### Добавлено
+
+- В «Общих» настройках — **«Отступ между строками»**: 0, 2, 4, 6 или 8 px (по умолчанию 2 px, как в DSH). Применяется к строкам чатов, проектов и скрытым строкам списка.
+
+### Исправлено
+
+- Во вкладке «Чаты» вместо названия параметра показывался `group.indent`: при отсутствии ключа в активном словаре теперь используется локальный запасной словарь.
+- Удаление сразу после переключения чата больше не ругается «чат открыт»: Host до 1,8 с ждёт, пока прежний вид отпустит запись журнала.
+
 ## [1.1.0] — 2026-12-09
 
 ### Добавлено
@@ -86,6 +97,7 @@
 
 ### English summary
 
+- **1.2.0** — added **Row spacing** to General (0/2/4/6/8 px, default 2), fixed the raw `group.indent` label with a local fallback, and made deletion retry the log write ownership for up to 1.8 s after switching chats.
 - **1.1.0** — added the **Indent** setting to the Chats tab (0/4/8/12/16 px, default 8 px), shifting chat rows to the right without changing row width or background.
 - **1.0.4** — permanent deletion now checks the session log's write ownership instead of the in-memory session store, so a retained or background-loaded chat no longer blocks deletion; a genuinely held log reports the real reason and suggests closing the window or restarting DSH.
 - **1.0.3** — the plugin list now shows **BNV WorkSpace** (`meta.title` in both locales) and the new Viking icon (`icon.webp`, 1700×1700, 158 KiB); no functional changes.

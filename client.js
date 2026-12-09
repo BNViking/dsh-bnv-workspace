@@ -54,6 +54,8 @@ window.__ModuleLoader__.load({
       'general.topbar.hint': 'Compact puts New session and the panel section icons in one row next to the logo; Projects follows below.',
       'general.newSession': 'New session',
       'general.settings': 'Settings',
+      'general.rowgap.label': 'Row spacing',
+      'general.rowgap.none': 'None',
       'workspace.renamed': 'Projects',
       'reset.title.projects': 'Reset project display settings?',
       'reset.title.chats': 'Reset chat display settings?',
@@ -133,6 +135,8 @@ window.__ModuleLoader__.load({
       'general.topbar.hint': 'Компактное: «Новая сессия» и иконки разделов панели стоят одной строкой рядом с логотипом, ниже идут проекты.',
       'general.newSession': 'Новая сессия',
       'general.settings': 'Настройки',
+      'general.rowgap.label': 'Отступ между строками',
+      'general.rowgap.none': 'Нет',
       'workspace.renamed': 'Проекты',
       'reset.title.projects': 'Сбросить настройки отображения проектов?',
       'reset.title.chats': 'Сбросить настройки отображения чатов?',
@@ -237,7 +241,10 @@ window.__ModuleLoader__.load({
     }
 
     function t(key, vars) {
-      if (translate !== null) return translate(key, vars)
+      if (translate !== null) {
+        const translated = translate(key, vars)
+        if (translated !== key) return translated
+      }
       return interpolate((currentLanguage() === 'ru' ? RU : EN)[key] ?? EN[key] ?? key, vars)
     }
 
@@ -299,11 +306,17 @@ window.__ModuleLoader__.load({
       return saved?.topbar === 'default' ? 'default' : 'compact'
     }
 
+    function loadRowGap() {
+      const saved = loadJson(TOPBAR_KEY)
+      return ['0', '2', '4', '6', '8'].includes(String(saved?.rowGap)) ? String(saved.rowGap) : '2'
+    }
+
     const store = {
       styles: loadStyles(),
       icons: loadIcons(),
       itemColors: loadItemColors(),
       topbar: loadTopbar(),
+      rowGap: loadRowGap(),
       dialog: null,
       notice: null,
     }
@@ -377,11 +390,19 @@ window.__ModuleLoader__.load({
     }
 
     function saveTopbar(value) {
-      if (!persist(TOPBAR_KEY, { topbar: value })) {
+      if (!persist(TOPBAR_KEY, { topbar: value, rowGap: store.rowGap })) {
         update({ notice: { id: Date.now(), text: t('settings.err.storage') } })
         return
       }
       update({ topbar: value })
+    }
+
+    function saveRowGap(value) {
+      if (!persist(TOPBAR_KEY, { topbar: store.topbar, rowGap: value })) {
+        update({ notice: { id: Date.now(), text: t('settings.err.storage') } })
+        return
+      }
+      update({ rowGap: value })
     }
 
     function panelEntries() {
@@ -536,6 +557,15 @@ window.__ModuleLoader__.load({
         rules.push(`[data-row-key="workspace:${id}"]>span:nth-child(3){color:${color}}`)
       }
       return rules.join('')
+    }
+
+    function rowGapCss(value) {
+      const gap = Number(value)
+      if (!Number.isFinite(gap) || gap < 0 || gap > 8) return ''
+      const rows = '[data-row-key^="session:"]:not(:first-child),'
+        + '[data-row-key^="workspace:"]:not(:first-child),'
+        + '[data-row-key^="overflow:"]:not(:first-child)'
+      return `${rows}{margin-top:${gap}px}`
     }
 
     const CSS = `
@@ -849,6 +879,16 @@ window.__ModuleLoader__.load({
               'aria-pressed': snapshot.topbar === value ? 'true' : 'false',
               onClick: () => saveTopbar(value),
             }, t(value === 'compact' ? 'general.topbar.compact' : 'general.topbar.default'))))),
+        h('div', { className: 'bnv-settings-row' },
+          h('span', { className: 'bnv-settings-label' }, t('general.rowgap.label')),
+          h('div', { className: 'bnv-chips' },
+            ...['0', '2', '4', '6', '8'].map(value => h('button', {
+              key: value,
+              type: 'button',
+              className: 'bnv-chip',
+              'aria-pressed': snapshot.rowGap === value ? 'true' : 'false',
+              onClick: () => saveRowGap(value),
+            }, value === '0' ? t('general.rowgap.none') : `${value} px`)))),
         h('p', { className: 'bnv-settings-hint' }, t('general.topbar.hint')))
       const reset = tab === 'general' ? null : h('div', { className: 'bnv-settings-footer' },
         confirming
@@ -894,7 +934,7 @@ window.__ModuleLoader__.load({
       }, [snapshot.topbar])
       return h(React.Fragment, null,
         h('style', { key: 'bnv-style' }, CSS + nameCss(snapshot.styles) + projectIconCss(snapshot.icons)
-          + itemColorCss(snapshot.itemColors)),
+          + itemColorCss(snapshot.itemColors) + rowGapCss(snapshot.rowGap)),
         dialog === null ? null : h('div', {
           key: 'bnv-backdrop',
           className: 'bnv-backdrop',

@@ -23,6 +23,7 @@ async function layout() {
 function fakeCtx(env) {
   const state = {
     live: new Set(),
+    flaky: new Set(),
     files: env.files,
     snapshots: [
       { header: { id: 'session-a' } },
@@ -50,6 +51,11 @@ function fakeCtx(env) {
       stat: async id => (state.files.has(id) ? { location: { path: state.files.get(id) } } : undefined),
       open: async (id, access) => {
         if (access !== 'write') return { close: async () => {} }
+        if (state.flaky.delete(id)) {
+          const error = new Error('owned once')
+          error.name = 'SessionAlreadyOwnedError'
+          throw error
+        }
         if (state.live.has(id)) {
           const error = new Error('owned')
           error.name = 'SessionAlreadyOwnedError'
@@ -93,6 +99,16 @@ async function exists(path) {
   assert.equal(await exists(join(env.project, 'session-b')), true)
   assert.deepEqual(state.emitted.sort(), ['session-a', 'session-a-child'])
   assert.deepEqual(state.detached, ['session-a'])
+}
+
+// A writer released right after switching chats is retried, not rejected.
+{
+  const env = await layout()
+  const { state, invoke } = fakeCtx(env)
+  state.flaky.add('session-a')
+  const result = await invoke(' session session-a')
+  assert.equal(result.kind, 'success', JSON.stringify(result))
+  assert.equal(await exists(join(env.project, 'session-a')), false)
 }
 
 // A live chat, or a live descendant, refuses before anything is removed.
