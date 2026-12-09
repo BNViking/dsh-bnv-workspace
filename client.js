@@ -683,6 +683,7 @@ window.__ModuleLoader__.load({
       .bnv-menu-danger{color:var(--dsw-alias-state-error-primary)}
       .bnv-menu-danger:hover{background:color-mix(in srgb,var(--dsw-alias-state-error-primary) 12%,transparent)}
       .bnv-brand-actions{display:flex;align-items:center;gap:4px}
+      [data-sidebar-scrollport] + span[aria-hidden="true"]{display:none}
       .bnv-brand-actions .bnv-panel-btn{width:26px;height:26px}
       .bnv-brand-actions .bnv-brand-new{margin-left:0}
       html[data-bnv-topbar="compact"] *:has(> div > .bnv-row-marker){display:none}

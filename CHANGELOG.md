@@ -2,6 +2,12 @@
 
 Формат — [Keep a Changelog](https://keepachangelog.com/ru/1.0.0/), версии — [Semantic Versioning](https://semver.org/lang/ru/).
 
+## [1.5.3] — 2026-12-09
+
+### Исправлено
+
+- Убран затемняющий градиент внизу списка сайдбара (последняя строка больше не затемняется); скрыт штатный `scrollFade`.
+
 ## [1.5.2] — 2026-12-09
 
 ### Исправлено
@@ -157,6 +163,7 @@
 
 ### English summary
 
+- **1.5.3** — removed the dark bottom fade over the last sidebar rows (the shipped scroll fade is hidden).
 - **1.5.2** — the sidebar background no longer tints the window title row: the color is painted on the sidebar root itself (selected via `[data-sidebar-scrollport]`) instead of the shared theme token used by the window frame.
 - **1.5.1** — the sidebar background and opacity now actually apply: the theme defines `--dsw-specific-sidebar-fill` on `body`, so the override moved there (including the dark-theme selector) with `!important`. Row spacing now supports smaller values: −2/0/1/2/4/6/8 px.
 - **1.5.0** — added a **sidebar background** color and opacity (100/80/60/40/20/0 %) in General; it overrides `--dsw-specific-sidebar-fill`, so the whole sidebar column (and the Windows titlebar strip) follows, and “DSH default” restores the theme.
