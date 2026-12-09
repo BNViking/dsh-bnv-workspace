@@ -277,7 +277,7 @@ window.__ModuleLoader__.load({
       const size = Number(style.size)
       if (!Number.isFinite(size) || size < 60 || size > 130) style.size = '100'
       const indent = Number(style.indent)
-      if (!Number.isFinite(indent) || indent < 0 || indent > 32) style.indent = DEFAULTS.indent
+      if (!Number.isFinite(indent) || indent < 0 || indent > 20) style.indent = DEFAULTS.indent
       if (!/^#[0-9a-f]{6}$/i.test(String(style.colorCustom))) style.colorCustom = DEFAULTS.colorCustom
       if (style.color !== 'none' && style.color !== 'accent' && style.color !== 'muted' && !/^#[0-9a-f]{6}$/i.test(String(style.color))) {
         style.color = 'none'
@@ -330,16 +330,20 @@ window.__ModuleLoader__.load({
 
     function loadRowGap() {
       const saved = loadJson(TOPBAR_KEY)
-      return ['-2', '0', '1', '2', '4', '6', '8'].includes(String(saved?.rowGap)) ? String(saved.rowGap) : '2'
+      const value = Number(saved?.rowGap)
+      return Number.isInteger(value) && value >= -16 && value <= 16 ? String(value) : '2'
     }
 
     function loadSidebar() {
       const saved = loadJson(TOPBAR_KEY)
+      const transparency = Number(saved?.sidebarTransparency)
+      const legacyOpacity = Number(saved?.sidebarOpacity)
+      const initial = Number.isInteger(transparency) && transparency >= 0 && transparency <= 100
+        ? transparency
+        : Number.isInteger(legacyOpacity) && legacyOpacity >= 0 && legacyOpacity <= 100 ? 100 - legacyOpacity : 0
       return {
         color: /^#[0-9a-f]{6}$/i.test(String(saved?.sidebarColor)) ? String(saved.sidebarColor) : '',
-        opacity: ['100', '80', '60', '40', '20', '0'].includes(String(saved?.sidebarOpacity))
-          ? String(saved.sidebarOpacity)
-          : '100',
+        transparency: String(initial),
       }
     }
 
@@ -353,7 +357,7 @@ window.__ModuleLoader__.load({
       topbar: loadTopbar(),
       rowGap: loadRowGap(),
       sidebarColor: initialSidebar.color,
-      sidebarOpacity: initialSidebar.opacity,
+      sidebarTransparency: initialSidebar.transparency,
       dialog: null,
       notice: null,
     }
@@ -440,7 +444,7 @@ window.__ModuleLoader__.load({
         topbar: store.topbar,
         rowGap: store.rowGap,
         sidebarColor: store.sidebarColor,
-        sidebarOpacity: store.sidebarOpacity,
+        sidebarTransparency: store.sidebarTransparency,
         ...patch,
       }
       if (!persist(TOPBAR_KEY, value)) {
@@ -461,7 +465,7 @@ window.__ModuleLoader__.load({
     function saveSidebar(patch) {
       saveGeneral({
         sidebarColor: patch.color ?? store.sidebarColor,
-        sidebarOpacity: patch.opacity ?? store.sidebarOpacity,
+        sidebarTransparency: patch.transparency ?? store.sidebarTransparency,
       })
     }
 
@@ -648,17 +652,21 @@ window.__ModuleLoader__.load({
 
     function rowGapCss(value) {
       const gap = Number(value)
-      if (!Number.isFinite(gap) || gap < -2 || gap > 8) return ''
+      if (!Number.isFinite(gap) || gap < -16 || gap > 16) return ''
       const rows = '[data-row-key^="session:"],[data-row-key^="workspace:"],[data-row-key^="overflow:"]'
       return `${rows}{margin-top:${gap}px}`
     }
 
-    function sidebarCss(color, opacity) {
+    function sidebarCss(color, transparency) {
       if (!/^#[0-9a-f]{6}$/i.test(String(color))) return ''
-      const value = opacity === '100' ? color : `color-mix(in srgb, ${color} ${opacity}%, transparent)`
-      // Paint the sidebar root itself so the window frame and title row keep
-      // their theme color; they share the same theme token.
-      return `div:has(> div > [data-sidebar-scrollport]){background-color:${value} !important}`
+      const level = Number(transparency)
+      const alpha = Number.isFinite(level) ? Math.min(100, Math.max(0, 100 - level)) : 100
+      const value = alpha === 100 ? color : `color-mix(in srgb, ${color} ${alpha}%, transparent)`
+      // Paint the sidebar column (one level above the root) and clear the
+      // root, so the custom color sits over the frame and the window title
+      // row — which shares the theme token — keeps its color.
+      return `div:has(> div:has(> div > [data-sidebar-scrollport])){background-color:${value} !important}`
+        + `div:has(> div > [data-sidebar-scrollport]){background-color:transparent !important}`
     }
 
     function themeSidebarColor() {
@@ -707,6 +715,9 @@ window.__ModuleLoader__.load({
       .bnv-btn-danger{border-color:transparent;background:var(--dsw-alias-state-error-primary);color:#fff}
       .bnv-btn-danger:hover{border-color:transparent;filter:brightness(1.06)}
       .bnv-chips{display:flex;flex-wrap:wrap;gap:6px}
+      .bnv-slider{display:flex;align-items:center;gap:10px;min-width:200px}
+      .bnv-slider input[type="range"]{width:150px;accent-color:var(--dsw-alias-brand-primary);cursor:pointer}
+      .bnv-slider-value{min-width:52px;text-align:right;font-size:12px;color:var(--dsw-alias-label-secondary);font-variant-numeric:tabular-nums}
       .bnv-chip{padding:4px 10px;border:1px solid var(--dsw-alias-border-l1);border-radius:999px;background:transparent;color:var(--dsw-alias-label-primary);font:inherit;font-size:12px;cursor:pointer}
       .bnv-chip:hover{border-color:var(--dsw-alias-label-secondary)}
       .bnv-chip[aria-pressed="true"]{border-color:var(--dsw-alias-brand-primary);background:color-mix(in srgb,var(--dsw-alias-brand-primary) 18%,transparent);color:var(--dsw-alias-label-primary);font-weight:500}
@@ -965,6 +976,18 @@ window.__ModuleLoader__.load({
                 value: styleValue.font,
                 onChange: (event) => onSet('font', event.target.value),
               }, ...fontChoices.map(([value, label]) => h('option', { key: value, value }, label)))
+              : group.key === 'size' || group.key === 'indent'
+                ? h('div', { className: 'bnv-slider' },
+                  h('input', {
+                    type: 'range',
+                    min: group.key === 'size' ? 60 : 0,
+                    max: group.key === 'size' ? 130 : 20,
+                    step: 1,
+                    value: Number(styleValue[group.key]),
+                    onChange: (event) => onSet(group.key, event.target.value),
+                  }),
+                  h('span', { className: 'bnv-slider-value' },
+                    group.key === 'size' ? `${styleValue[group.key]}%` : `${styleValue[group.key]} px`))
               : h('div', { className: 'bnv-chips' },
                 ...group.options.map(([value, label]) => h('button', {
                   key: value,
@@ -1004,9 +1027,19 @@ window.__ModuleLoader__.load({
         snapshot.chatStyle === null ? null : h('div', { className: 'bnv-settings-actions' },
           h('button', { type: 'button', className: 'bnv-btn', onClick: resetSelected }, t('settings.chat.reset'))))
       const setSidebarColor = (value) => saveSidebar({ color: value })
-      const setSidebarOpacity = (value) => {
-        saveSidebar({ color: snapshot.sidebarColor || themeSidebarColor(), opacity: value })
+      const setSidebarTransparency = (value) => {
+        saveSidebar({ color: snapshot.sidebarColor || themeSidebarColor(), transparency: value })
       }
+      const slider = (value, min, max, onInput, suffix) => h('div', { className: 'bnv-slider' },
+        h('input', {
+          type: 'range',
+          min,
+          max,
+          step: 1,
+          value: Number(value),
+          onChange: (event) => onInput(event.target.value),
+        }),
+        h('span', { className: 'bnv-slider-value' }, `${value}${suffix}`))
       const generalRows = h('div', { className: 'bnv-settings-scope' },
         h('div', { className: 'bnv-settings-row' },
           h('span', { className: 'bnv-settings-label' }, t('general.topbar.label')),
@@ -1020,14 +1053,7 @@ window.__ModuleLoader__.load({
             }, t(value === 'compact' ? 'general.topbar.compact' : 'general.topbar.default'))))),
         h('div', { className: 'bnv-settings-row' },
           h('span', { className: 'bnv-settings-label' }, t('general.rowgap.label')),
-          h('div', { className: 'bnv-chips' },
-            ...['-2', '0', '1', '2', '4', '6', '8'].map(value => h('button', {
-              key: value,
-              type: 'button',
-              className: 'bnv-chip',
-              'aria-pressed': snapshot.rowGap === value ? 'true' : 'false',
-              onClick: () => saveRowGap(value),
-            }, value === '0' ? '0' : `${value} px`)))),
+          slider(snapshot.rowGap, -16, 16, value => saveRowGap(value), ' px')),
         h('div', { className: 'bnv-settings-row' },
           h('span', { className: 'bnv-settings-label' }, t('general.sidebar.label')),
           h('div', { className: 'bnv-chips' },
@@ -1035,7 +1061,7 @@ window.__ModuleLoader__.load({
               type: 'button',
               className: 'bnv-chip',
               'aria-pressed': snapshot.sidebarColor === '' ? 'true' : 'false',
-              onClick: () => saveSidebar({ color: '', opacity: '100' }),
+              onClick: () => saveSidebar({ color: '', transparency: '0' }),
             }, t('general.sidebar.default')),
             h('input', {
               type: 'color',
@@ -1048,14 +1074,7 @@ window.__ModuleLoader__.load({
             }))),
         h('div', { className: 'bnv-settings-row' },
           h('span', { className: 'bnv-settings-label' }, t('general.sidebar.opacity')),
-          h('div', { className: 'bnv-chips' },
-            ...['100', '80', '60', '40', '20', '0'].map(value => h('button', {
-              key: value,
-              type: 'button',
-              className: 'bnv-chip',
-              'aria-pressed': snapshot.sidebarOpacity === value ? 'true' : 'false',
-              onClick: () => setSidebarOpacity(value),
-            }, `${value}%`)))),
+          slider(snapshot.sidebarTransparency, 0, 100, value => setSidebarTransparency(value), '%')),
         h('p', { className: 'bnv-settings-hint' }, t('general.topbar.hint')))
       const reset = tab === 'general' ? null : h('div', { className: 'bnv-settings-footer' },
         confirming
@@ -1119,7 +1138,7 @@ window.__ModuleLoader__.load({
       return h(React.Fragment, null,
         h('style', { key: 'bnv-style' }, CSS + nameCss(snapshot.styles) + projectIconCss(snapshot.icons)
           + itemColorCss(snapshot.itemColors) + chatStyleCss(snapshot.chatStyle, activeChatId)
-          + rowGapCss(snapshot.rowGap) + sidebarCss(snapshot.sidebarColor, snapshot.sidebarOpacity)),
+          + rowGapCss(snapshot.rowGap) + sidebarCss(snapshot.sidebarColor, snapshot.sidebarTransparency)),
         dialog === null ? null : h('div', {
           key: 'bnv-backdrop',
           className: 'bnv-backdrop',

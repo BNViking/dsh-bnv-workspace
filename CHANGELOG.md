@@ -2,6 +2,16 @@
 
 Формат — [Keep a Changelog](https://keepachangelog.com/ru/1.0.0/), версии — [Semantic Versioning](https://semver.org/lang/ru/).
 
+## [1.5.4] — 2026-12-09
+
+### Изменено
+
+- Числовые параметры теперь **ползунки**: прозрачность фона 0–100 % (100 — полностью прозрачный), отступ между строками −16…16 px, размер текста 60–130 %, отступ чатов 0–20 px.
+
+### Исправлено
+
+- Фон сайдбара красит колонку, а корень сайдбара прозрачный: прозрачность фона теперь видна, верхняя полоса окна не меняется. Старое значение прозрачности переносится автоматически.
+
 ## [1.5.3] — 2026-12-09
 
 ### Исправлено
@@ -163,6 +173,7 @@
 
 ### English summary
 
+- **1.5.4** — numeric settings are sliders: background transparency 0–100 % (100 = fully transparent), row spacing −16…16 px, text size 60–130 %, chat indent 0–20 px. The sidebar color paints the column while the root stays transparent, so transparency is visible and the window title row keeps its theme; the old opacity value is migrated.
 - **1.5.3** — removed the dark bottom fade over the last sidebar rows (the shipped scroll fade is hidden).
 - **1.5.2** — the sidebar background no longer tints the window title row: the color is painted on the sidebar root itself (selected via `[data-sidebar-scrollport]`) instead of the shared theme token used by the window frame.
 - **1.5.1** — the sidebar background and opacity now actually apply: the theme defines `--dsw-specific-sidebar-fill` on `body`, so the override moved there (including the dark-theme selector) with `!important`. Row spacing now supports smaller values: −2/0/1/2/4/6/8 px.
