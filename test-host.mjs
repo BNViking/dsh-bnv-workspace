@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import { mkdtemp, mkdir, writeFile, stat } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { apply } from './index.js'
+import { apply, drainPendingDeletes } from './index.js'
 
 /** A temp sessions root that looks like the JSONL backend's layout. */
 async function layout() {
@@ -80,7 +80,7 @@ function fakeCtx(env) {
   }
   apply(ctx)
   const invoke = rawInput => state.command.handler({ rawInput })
-  return { state, invoke }
+  return { state, invoke, ctx }
 }
 
 async function exists(path) {
@@ -90,6 +90,7 @@ async function exists(path) {
 // A chat is erased with its subagent descendants, and its references are dropped.
 {
   const env = await layout()
+  process.env.BNV_WORKSPACE_QUEUE = join(env.root, 'queue.json')
   const { state, invoke } = fakeCtx(env)
   const result = await invoke(' session session-a')
   assert.equal(result.kind, 'success', JSON.stringify(result))
@@ -104,6 +105,7 @@ async function exists(path) {
 // A writer released right after switching chats is retried, not rejected.
 {
   const env = await layout()
+  process.env.BNV_WORKSPACE_QUEUE = join(env.root, 'queue.json')
   const { state, invoke } = fakeCtx(env)
   state.flaky.add('session-a')
   const result = await invoke(' session session-a')
@@ -111,21 +113,27 @@ async function exists(path) {
   assert.equal(await exists(join(env.project, 'session-a')), false)
 }
 
-// A live chat, or a live descendant, refuses before anything is removed.
+// A held chat is queued; the next plugin activation erases it.
 {
   const env = await layout()
-  const { state, invoke } = fakeCtx(env)
+  process.env.BNV_WORKSPACE_QUEUE = join(env.root, 'queue.json')
+  const { state, invoke, ctx } = fakeCtx(env)
   state.live.add('session-a-child')
   const result = await invoke(' session session-a ru')
-  assert.equal(result.kind, 'error')
-  assert.match(result.text, /открыт/)
+  assert.equal(result.kind, 'success')
+  assert.match(result.text, /очеред/)
   assert.equal(await exists(join(env.project, 'session-a')), true)
   assert.equal(await exists(join(env.project, 'session-a-child')), true)
+  state.live.clear()
+  await drainPendingDeletes(ctx)
+  assert.equal(await exists(join(env.project, 'session-a')), false)
+  assert.equal(await exists(join(env.project, 'session-a-child')), false)
 }
 
 // A project erases every chat it accounts for, then its registration, keeping the folder.
 {
   const env = await layout()
+  process.env.BNV_WORKSPACE_QUEUE = join(env.root, 'queue.json')
   const { state, invoke } = fakeCtx(env)
   const result = await invoke(' project ws-1')
   assert.equal(result.kind, 'success', JSON.stringify(result))
@@ -138,21 +146,29 @@ async function exists(path) {
   assert.equal(state.deletedWorkspace, 'ws-1')
 }
 
-// A project containing an open chat is refused as a whole.
+// A held project is queued; the next activation erases it.
 {
   const env = await layout()
-  const { state, invoke } = fakeCtx(env)
+  process.env.BNV_WORKSPACE_QUEUE = join(env.root, 'queue.json')
+  const { state, invoke, ctx } = fakeCtx(env)
   state.live.add('session-b')
   const result = await invoke(' project ws-1 ru')
-  assert.equal(result.kind, 'error')
-  assert.match(result.text, /открыт/)
+  assert.equal(result.kind, 'success')
+  assert.match(result.text, /очеред/)
   assert.equal(await exists(join(env.project, 'session-a')), true)
   assert.equal(state.deletedWorkspace, undefined)
+  state.live.clear()
+  await drainPendingDeletes(ctx)
+  for (const id of ['session-a', 'session-a-child', 'session-b']) {
+    assert.equal(await exists(join(env.project, id)), false, id)
+  }
+  assert.equal(state.deletedWorkspace, 'ws-1')
 }
 
 // Malformed input never reaches storage.
 {
   const env = await layout()
+  process.env.BNV_WORKSPACE_QUEUE = join(env.root, 'queue.json')
   const { invoke } = fakeCtx(env)
   const result = await invoke(' session ../../etc')
   assert.equal(result.kind, 'error')

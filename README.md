@@ -56,7 +56,7 @@ Compact top bar — New session, panel sections, and Settings, right-aligned bef
 
 ## Limitations
 
-- An open chat cannot be deleted (DSH keeps a writer); switch to another chat first.
+- A chat still held by DSH (its agent is cached by the running process, or it is open in another window) is queued for deletion and erased on the next DSH start.
 - Deletion needs at least one open chat and leaves the `/bnv-delete …` command row in it.
 - Attachments, third-party usage data, and the search index are not cleaned; the “forever” scope is the session logs and the workspace registry.
 - Per-row customization covers icon and text color only; font, size, case, and weight are shared per area.
@@ -126,7 +126,7 @@ plugin_manager action=install_bundle target="@bnviking/dsh-bnv-workspace"
 
 ## Ограничения
 
-- Открытый чат удалить нельзя (DSH держит writer); переключитесь на другой чат.
+- Чат, который DSH всё ещё удерживает (агент закеширован процессом или чат открыт в другом окне), ставится в очередь на удаление и стирается при следующем запуске DSH.
 - Для удаления нужен хотя бы один открытый чат; в нём остаётся строка команды `/bnv-delete …`.
 - Вложения, данные сторонних плагинов и поисковый индекс не чистятся; «навсегда» — это журналы сессий и реестр проектов.
 - Настройка отдельной строки — только иконка и цвет; шрифт, размер, регистр и толщина общие для области.

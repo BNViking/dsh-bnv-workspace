@@ -7,7 +7,9 @@
  * The Client passes its active language as the last argument, because Host
  * command results are plain text and the Client shows them verbatim.
  */
-import { rm } from 'node:fs/promises'
+import { mkdir, readFile, rm, writeFile } from 'node:fs/promises'
+import { homedir } from 'node:os'
+import { dirname, join } from 'node:path'
 import { descendantsOf, safeSessionArtifact } from './safety.js'
 
 export const name = 'bnv-workspace'
@@ -15,6 +17,9 @@ export const inject = ['commands', 'sessionPersistence', 'workspaceRegistry']
 
 const SAFE_ID = /^[A-Za-z0-9][A-Za-z0-9._-]{0,199}$/
 const PLAIN_ID = /^[A-Za-z0-9_-]{1,160}$/
+const QUEUE_ENV = 'BNV_WORKSPACE_QUEUE'
+const queueFile = () => process.env[QUEUE_ENV]
+  || join(process.env.DSH_HOME || join(homedir(), '.dsh'), 'storages', 'bnv-pending-delete.json')
 
 const TEXT = {
   en: {
@@ -22,6 +27,8 @@ const TEXT = {
     projectMissing: 'Project not found.',
     openOne: 'This chat is still held by DSH (open in another window or running in the background). Close it or restart DSH and try again.',
     openMany: count => `A chat held by DSH is part of this deletion (${count}). Close it or restart DSH and try again.`,
+    queuedChat: 'This chat is held by DSH right now. It is queued for deletion and will be erased the next time DSH starts.',
+    queuedProject: title => `Project “${title}” is held by DSH right now. It is queued for deletion and will be erased the next time DSH starts.`,
     chatDone: erased => `Chat deleted permanently: ${erased} log${erased === 1 ? '' : 's'} erased.`,
     projectDone: (title, chats, erased) => `Project “${title}” deleted permanently: ${chats} chat${chats === 1 ? '' : 's'} erased, ${erased} log${erased === 1 ? '' : 's'}. The project folder on disk was left untouched.`,
   },
@@ -30,6 +37,8 @@ const TEXT = {
     projectMissing: 'Проект не найден.',
     openOne: 'Этот чат всё ещё удерживается DSH (открыт в другом окне или выполняется в фоне). Закройте его или перезапустите DSH и повторите.',
     openMany: count => `Среди удаляемых есть чат, удерживаемый DSH (${count}). Закройте его или перезапустите DSH и повторите.`,
+    queuedChat: 'Чат сейчас удерживается DSH. Удаление поставлено в очередь: он будет стёрт при следующем запуске DSH.',
+    queuedProject: title => `Проект «${title}» сейчас удерживается DSH. Удаление поставлено в очередь: он будет стёрт при следующем запуске DSH.`,
     chatDone: erased => `Чат удалён навсегда: стёрто журналов — ${erased}.`,
     projectDone: (title, chats, erased) => `Проект «${title}» удалён навсегда: стёрто чатов — ${chats}, журналов — ${erased}. Папка проекта на диске не тронута.`,
   },
@@ -44,6 +53,7 @@ export function apply(ctx) {
     input: { hint: 'session <id> | project <id>' },
     handler: invocation => run(ctx, invocation.rawInput),
   }), 'bnv-workspace: permanent delete command')
+  void drainPendingDeletes(ctx).catch(() => {})
 }
 
 /** @param {string} rawInput */
@@ -61,12 +71,15 @@ async function eraseChat(ctx, id, text) {
     const snapshots = await storedSessions(ctx)
     const ids = [id, ...descendantsOf(snapshots, id)]
     const held = await heldByWriter(ctx, ids)
-    if (held.length > 0) return fail(openMessage(text, held.length))
-    // Detach before the log disappears: workspace membership is derived from
-    // the stored header, so a deleted session could keep a dangling id.
-    await forgetReferences(ctx, ids)
-    const erased = await eraseAll(ctx, ids)
-    for (const candidate of ids) ctx.emit('api-session/removed', candidate)
+    if (held.length > 0) {
+      try {
+        await enqueue('sessions', id)
+        return ok(text.queuedChat)
+      } catch {
+        return fail(openMessage(text, held.length))
+      }
+    }
+    const erased = await eraseChatNow(ctx, ids)
     return ok(text.chatDone(erased))
   } catch (error) {
     return fail(messageOf(error))
@@ -86,24 +99,100 @@ async function eraseProject(ctx, id, text) {
     }
     const targets = [...ids]
     const held = await heldByWriter(ctx, targets)
-    if (held.length > 0) return fail(openMessage(text, held.length))
-    for (const candidate of targets) {
-      await registry.unpinSession(candidate)
-      await registry.unarchiveSession(candidate)
-    }
-    for (const workspaceRow of registry.list()) {
-      const members = new Set(workspaceRow.sessionIds)
-      for (const candidate of targets) {
-        if (members.has(candidate)) await workspaceRow.detachSession(candidate)
+    if (held.length > 0) {
+      try {
+        await enqueue('projects', id)
+        return ok(text.queuedProject(workspace.title))
+      } catch {
+        return fail(openMessage(text, held.length))
       }
     }
-    const erased = await eraseAll(ctx, targets)
-    await registry.delete(id)
-    for (const candidate of targets) ctx.emit('api-session/removed', candidate)
+    const erased = await eraseProjectNow(ctx, id)
     return ok(text.projectDone(workspace.title, targets.length, erased))
   } catch (error) {
     return fail(messageOf(error))
   }
+}
+
+/** Erase one chat and its descendants without the writer check. */
+async function eraseChatNow(ctx, ids) {
+  // Detach before the log disappears: workspace membership is derived from the
+  // stored header, so a deleted session could keep a dangling id.
+  await forgetReferences(ctx, ids)
+  const erased = await eraseAll(ctx, ids)
+  for (const candidate of ids) ctx.emit('api-session/removed', candidate)
+  return erased
+}
+
+/** Erase one project and every chat it accounts for, without the writer check. */
+async function eraseProjectNow(ctx, id) {
+  const registry = ctx.workspaceRegistry
+  const workspace = registry.get(id)
+  if (workspace === undefined) return 0
+  const snapshots = await storedSessions(ctx)
+  const ids = new Set()
+  for (const root of workspace.sessionIds) {
+    ids.add(root)
+    for (const descendant of descendantsOf(snapshots, root)) ids.add(descendant)
+  }
+  const targets = [...ids]
+  await forgetReferences(ctx, targets)
+  const erased = await eraseAll(ctx, targets)
+  await registry.delete(id)
+  for (const candidate of targets) ctx.emit('api-session/removed', candidate)
+  return erased
+}
+
+/**
+ * Delete the chats and projects whose writer was held when the user asked.
+ * Runs on every plugin activation; after a DSH restart no agent owns those logs.
+ * @param {import('@deepseek-ai/cordis').Context} ctx
+ */
+export async function drainPendingDeletes(ctx) {
+  const queue = await readQueue()
+  if (queue.sessions.length === 0 && queue.projects.length === 0) return
+  const remaining = { sessions: [], projects: [] }
+  for (const id of queue.sessions) {
+    try {
+      const snapshots = await storedSessions(ctx)
+      await eraseChatNow(ctx, [id, ...descendantsOf(snapshots, id)])
+    } catch {
+      remaining.sessions.push(id)
+    }
+  }
+  for (const id of queue.projects) {
+    try {
+      await eraseProjectNow(ctx, id)
+    } catch {
+      remaining.projects.push(id)
+    }
+  }
+  await writeQueue(remaining)
+}
+
+async function readQueue() {
+  try {
+    const raw = JSON.parse(await readFile(queueFile(), 'utf8'))
+    const clean = value => Array.isArray(value) ? value.filter(id => typeof id === 'string' && SAFE_ID.test(id)) : []
+    return { sessions: clean(raw?.sessions), projects: clean(raw?.projects) }
+  } catch {
+    return { sessions: [], projects: [] }
+  }
+}
+
+async function writeQueue(queue) {
+  if (queue.sessions.length === 0 && queue.projects.length === 0) {
+    await rm(queueFile(), { force: true })
+    return
+  }
+  await mkdir(dirname(queueFile()), { recursive: true })
+  await writeFile(queueFile(), JSON.stringify(queue), 'utf8')
+}
+
+async function enqueue(kind, id) {
+  const queue = await readQueue()
+  if (!queue[kind].includes(id)) queue[kind].push(id)
+  await writeQueue(queue)
 }
 
 async function storedSessions(ctx) {

@@ -2,6 +2,16 @@
 
 Формат — [Keep a Changelog](https://keepachangelog.com/ru/1.0.0/), версии — [Semantic Versioning](https://semver.org/lang/ru/).
 
+## [1.3.0] — 2026-12-09
+
+### Добавлено
+
+- **Очередь удаления.** Если журнал чата (или проекта) удерживается DSH — например, агент ранее открытого чата остаётся в памяти процесса, — удаление не падает с ошибкой, а ставится в очередь. При следующем запуске DSH плагин стирает поставленные в очередь чаты и проекты, когда писателей уже нет.
+
+### Исправлено
+
+- Удаление ранее открытого чата больше не блокируется кешем агентов DSH: пользователь подтверждает удаление, перезапускает DSH, и чат исчезает.
+
 ## [1.2.0] — 2026-12-09
 
 ### Добавлено
@@ -97,6 +107,7 @@
 
 ### English summary
 
+- **1.3.0** — a chat or project whose log is still held by DSH is now queued for deletion and erased on the next DSH start, so recently opened chats can be deleted despite the process keeping their agents cached; no public DSH API closes a cached agent.
 - **1.2.0** — added **Row spacing** to General (0/2/4/6/8 px, default 2), fixed the raw `group.indent` label with a local fallback, and made deletion retry the log write ownership for up to 1.8 s after switching chats.
 - **1.1.0** — added the **Indent** setting to the Chats tab (0/4/8/12/16 px, default 8 px), shifting chat rows to the right without changing row width or background.
 - **1.0.4** — permanent deletion now checks the session log's write ownership instead of the in-memory session store, so a retained or background-loaded chat no longer blocks deletion; a genuinely held log reports the real reason and suggests closing the window or restarting DSH.
