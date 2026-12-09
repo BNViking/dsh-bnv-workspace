@@ -330,7 +330,7 @@ window.__ModuleLoader__.load({
 
     function loadRowGap() {
       const saved = loadJson(TOPBAR_KEY)
-      return ['0', '2', '4', '6', '8'].includes(String(saved?.rowGap)) ? String(saved.rowGap) : '2'
+      return ['-2', '0', '1', '2', '4', '6', '8'].includes(String(saved?.rowGap)) ? String(saved.rowGap) : '2'
     }
 
     function loadSidebar() {
@@ -648,7 +648,7 @@ window.__ModuleLoader__.load({
 
     function rowGapCss(value) {
       const gap = Number(value)
-      if (!Number.isFinite(gap) || gap < 0 || gap > 8) return ''
+      if (!Number.isFinite(gap) || gap < -2 || gap > 8) return ''
       const rows = '[data-row-key^="session:"],[data-row-key^="workspace:"],[data-row-key^="overflow:"]'
       return `${rows}{margin-top:${gap}px}`
     }
@@ -656,7 +656,9 @@ window.__ModuleLoader__.load({
     function sidebarCss(color, opacity) {
       if (!/^#[0-9a-f]{6}$/i.test(String(color))) return ''
       const value = opacity === '100' ? color : `color-mix(in srgb, ${color} ${opacity}%, transparent)`
-      return `html{--dsw-specific-sidebar-fill:${value}}`
+      const target = 'body,body[data-ds-dark-theme],'
+        + "html[data-platform='darwin'] body,html[data-platform='darwin'] body[data-ds-dark-theme]"
+      return `${target}{--dsw-specific-sidebar-fill:${value} !important}`
     }
 
     function themeSidebarColor() {
@@ -1018,13 +1020,13 @@ window.__ModuleLoader__.load({
         h('div', { className: 'bnv-settings-row' },
           h('span', { className: 'bnv-settings-label' }, t('general.rowgap.label')),
           h('div', { className: 'bnv-chips' },
-            ...['0', '2', '4', '6', '8'].map(value => h('button', {
+            ...['-2', '0', '1', '2', '4', '6', '8'].map(value => h('button', {
               key: value,
               type: 'button',
               className: 'bnv-chip',
               'aria-pressed': snapshot.rowGap === value ? 'true' : 'false',
               onClick: () => saveRowGap(value),
-            }, value === '0' ? t('general.rowgap.none') : `${value} px`)))),
+            }, value === '0' ? '0' : `${value} px`)))),
         h('div', { className: 'bnv-settings-row' },
           h('span', { className: 'bnv-settings-label' }, t('general.sidebar.label')),
           h('div', { className: 'bnv-chips' },

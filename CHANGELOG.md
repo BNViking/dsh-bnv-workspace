@@ -2,6 +2,13 @@
 
 Формат — [Keep a Changelog](https://keepachangelog.com/ru/1.0.0/), версии — [Semantic Versioning](https://semver.org/lang/ru/).
 
+## [1.5.1] — 2026-12-09
+
+### Исправлено
+
+- **Фон бокового меню и прозрачность теперь работают.** Токен `--dsw-specific-sidebar-fill` задаётся темой на `body`, а переопределялся на `html`, поэтому сайдбар не менялся. Теперь правило задаётся на `body` (и на `body[data-ds-dark-theme]`) с `!important`.
+- **Отступ между строками можно уменьшать:** значения −2, 0, 1, 2, 4, 6, 8 px (по умолчанию 2).
+
 ## [1.5.0] — 2026-12-09
 
 ### Добавлено
@@ -144,6 +151,7 @@
 
 ### English summary
 
+- **1.5.1** — the sidebar background and opacity now actually apply: the theme defines `--dsw-specific-sidebar-fill` on `body`, so the override moved there (including the dark-theme selector) with `!important`. Row spacing now supports smaller values: −2/0/1/2/4/6/8 px.
 - **1.5.0** — added a **sidebar background** color and opacity (100/80/60/40/20/0 %) in General; it overrides `--dsw-specific-sidebar-fill`, so the whole sidebar column (and the Windows titlebar strip) follows, and “DSH default” restores the theme.
 - **1.4.2** — the selected chat appearance now follows whichever chat is open (switching moves the style to the new chat, the previous one returns to shared settings); removed the “Chat: …” label; Settings opens on General by default. A single per-chat style from 1.4.0 is migrated.
 - **1.4.1** — row spacing now applies to every row, including the first row of each project group; the previous `:first-child` rule skipped rows living in different group containers, so the setting often had no visible effect.
