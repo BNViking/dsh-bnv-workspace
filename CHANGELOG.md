@@ -2,6 +2,12 @@
 
 Формат — [Keep a Changelog](https://keepachangelog.com/ru/1.0.0/), версии — [Semantic Versioning](https://semver.org/lang/ru/).
 
+## [1.5.0] — 2026-12-09
+
+### Добавлено
+
+- В «Общих» — **фон бокового меню**: свой цвет и прозрачность (100/80/60/40/20/0 %). Меняется токен `--dsw-specific-sidebar-fill`, поэтому перекрашивается вся колонка сайдбара (и полоса заголовка на Windows); «Как в DSH» возвращает исходный вид.
+
 ## [1.4.2] — 2026-12-09
 
 ### Исправлено
@@ -138,6 +144,7 @@
 
 ### English summary
 
+- **1.5.0** — added a **sidebar background** color and opacity (100/80/60/40/20/0 %) in General; it overrides `--dsw-specific-sidebar-fill`, so the whole sidebar column (and the Windows titlebar strip) follows, and “DSH default” restores the theme.
 - **1.4.2** — the selected chat appearance now follows whichever chat is open (switching moves the style to the new chat, the previous one returns to shared settings); removed the “Chat: …” label; Settings opens on General by default. A single per-chat style from 1.4.0 is migrated.
 - **1.4.1** — row spacing now applies to every row, including the first row of each project group; the previous `:first-child` rule skipped rows living in different group containers, so the setting often had no visible effect.
 - **1.4.0** — added **Selected chat appearance** to the Chats tab: all title parameters (case, font, weight, color, size, letter spacing) for the currently open chat, stored per chat and overriding the shared chat style; “Use shared chat style” resets it.

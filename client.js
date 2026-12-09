@@ -60,6 +60,9 @@ window.__ModuleLoader__.load({
       'general.settings': 'Settings',
       'general.rowgap.label': 'Row spacing',
       'general.rowgap.none': 'None',
+      'general.sidebar.label': 'Sidebar background',
+      'general.sidebar.default': 'DSH default',
+      'general.sidebar.opacity': 'Background opacity',
       'workspace.renamed': 'Projects',
       'reset.title.projects': 'Reset project display settings?',
       'reset.title.chats': 'Reset chat display settings?',
@@ -144,6 +147,9 @@ window.__ModuleLoader__.load({
       'general.settings': 'Настройки',
       'general.rowgap.label': 'Отступ между строками',
       'general.rowgap.none': 'Нет',
+      'general.sidebar.label': 'Фон бокового меню',
+      'general.sidebar.default': 'Как в DSH',
+      'general.sidebar.opacity': 'Прозрачность фона',
       'workspace.renamed': 'Проекты',
       'reset.title.projects': 'Сбросить настройки отображения проектов?',
       'reset.title.chats': 'Сбросить настройки отображения чатов?',
@@ -327,7 +333,18 @@ window.__ModuleLoader__.load({
       return ['0', '2', '4', '6', '8'].includes(String(saved?.rowGap)) ? String(saved.rowGap) : '2'
     }
 
+    function loadSidebar() {
+      const saved = loadJson(TOPBAR_KEY)
+      return {
+        color: /^#[0-9a-f]{6}$/i.test(String(saved?.sidebarColor)) ? String(saved.sidebarColor) : '',
+        opacity: ['100', '80', '60', '40', '20', '0'].includes(String(saved?.sidebarOpacity))
+          ? String(saved.sidebarOpacity)
+          : '100',
+      }
+    }
+
     const initialStyles = loadStyles()
+    const initialSidebar = loadSidebar()
     const store = {
       styles: initialStyles,
       icons: loadIcons(),
@@ -335,6 +352,8 @@ window.__ModuleLoader__.load({
       chatStyle: loadChatStyle(),
       topbar: loadTopbar(),
       rowGap: loadRowGap(),
+      sidebarColor: initialSidebar.color,
+      sidebarOpacity: initialSidebar.opacity,
       dialog: null,
       notice: null,
     }
@@ -416,20 +435,34 @@ window.__ModuleLoader__.load({
       saveItemColors({ ...store.itemColors, [key]: next })
     }
 
-    function saveTopbar(value) {
-      if (!persist(TOPBAR_KEY, { topbar: value, rowGap: store.rowGap })) {
+    function saveGeneral(patch) {
+      const value = {
+        topbar: store.topbar,
+        rowGap: store.rowGap,
+        sidebarColor: store.sidebarColor,
+        sidebarOpacity: store.sidebarOpacity,
+        ...patch,
+      }
+      if (!persist(TOPBAR_KEY, value)) {
         update({ notice: { id: Date.now(), text: t('settings.err.storage') } })
         return
       }
-      update({ topbar: value })
+      update(patch)
+    }
+
+    function saveTopbar(value) {
+      saveGeneral({ topbar: value })
     }
 
     function saveRowGap(value) {
-      if (!persist(TOPBAR_KEY, { topbar: store.topbar, rowGap: value })) {
-        update({ notice: { id: Date.now(), text: t('settings.err.storage') } })
-        return
-      }
-      update({ rowGap: value })
+      saveGeneral({ rowGap: value })
+    }
+
+    function saveSidebar(patch) {
+      saveGeneral({
+        sidebarColor: patch.color ?? store.sidebarColor,
+        sidebarOpacity: patch.opacity ?? store.sidebarOpacity,
+      })
     }
 
     function panelEntries() {
@@ -618,6 +651,28 @@ window.__ModuleLoader__.load({
       if (!Number.isFinite(gap) || gap < 0 || gap > 8) return ''
       const rows = '[data-row-key^="session:"],[data-row-key^="workspace:"],[data-row-key^="overflow:"]'
       return `${rows}{margin-top:${gap}px}`
+    }
+
+    function sidebarCss(color, opacity) {
+      if (!/^#[0-9a-f]{6}$/i.test(String(color))) return ''
+      const value = opacity === '100' ? color : `color-mix(in srgb, ${color} ${opacity}%, transparent)`
+      return `html{--dsw-specific-sidebar-fill:${value}}`
+    }
+
+    function themeSidebarColor() {
+      if (typeof document === 'undefined') return '#1e1e1e'
+      const raw = getComputedStyle(document.documentElement)
+        .getPropertyValue('--dsw-specific-sidebar-fill').trim()
+      if (raw.length === 0) return '#1e1e1e'
+      const probe = document.createElement('div')
+      probe.style.color = raw
+      document.body.appendChild(probe)
+      const resolved = getComputedStyle(probe).color
+      probe.remove()
+      const match = resolved.match(/^rgba?\((\d+),\s*(\d+),\s*(\d+)/)
+      if (match === null) return '#1e1e1e'
+      return '#' + [match[1], match[2], match[3]]
+        .map(value => Number(value).toString(16).padStart(2, '0')).join('')
     }
 
     const CSS = `
@@ -945,6 +1000,10 @@ window.__ModuleLoader__.load({
         renderGroupRows(selectedStyle, setSelected, GROUPS.filter(group => group.key !== 'indent')),
         snapshot.chatStyle === null ? null : h('div', { className: 'bnv-settings-actions' },
           h('button', { type: 'button', className: 'bnv-btn', onClick: resetSelected }, t('settings.chat.reset'))))
+      const setSidebarColor = (value) => saveSidebar({ color: value })
+      const setSidebarOpacity = (value) => {
+        saveSidebar({ color: snapshot.sidebarColor || themeSidebarColor(), opacity: value })
+      }
       const generalRows = h('div', { className: 'bnv-settings-scope' },
         h('div', { className: 'bnv-settings-row' },
           h('span', { className: 'bnv-settings-label' }, t('general.topbar.label')),
@@ -966,6 +1025,34 @@ window.__ModuleLoader__.load({
               'aria-pressed': snapshot.rowGap === value ? 'true' : 'false',
               onClick: () => saveRowGap(value),
             }, value === '0' ? t('general.rowgap.none') : `${value} px`)))),
+        h('div', { className: 'bnv-settings-row' },
+          h('span', { className: 'bnv-settings-label' }, t('general.sidebar.label')),
+          h('div', { className: 'bnv-chips' },
+            h('button', {
+              type: 'button',
+              className: 'bnv-chip',
+              'aria-pressed': snapshot.sidebarColor === '' ? 'true' : 'false',
+              onClick: () => saveSidebar({ color: '', opacity: '100' }),
+            }, t('general.sidebar.default')),
+            h('input', {
+              type: 'color',
+              className: 'bnv-color',
+              title: t('opt.color.custom'),
+              'aria-label': t('opt.color.custom'),
+              'data-active': snapshot.sidebarColor === '' ? 'false' : 'true',
+              value: snapshot.sidebarColor || themeSidebarColor(),
+              onChange: (event) => setSidebarColor(event.target.value),
+            }))),
+        h('div', { className: 'bnv-settings-row' },
+          h('span', { className: 'bnv-settings-label' }, t('general.sidebar.opacity')),
+          h('div', { className: 'bnv-chips' },
+            ...['100', '80', '60', '40', '20', '0'].map(value => h('button', {
+              key: value,
+              type: 'button',
+              className: 'bnv-chip',
+              'aria-pressed': snapshot.sidebarOpacity === value ? 'true' : 'false',
+              onClick: () => setSidebarOpacity(value),
+            }, `${value}%`)))),
         h('p', { className: 'bnv-settings-hint' }, t('general.topbar.hint')))
       const reset = tab === 'general' ? null : h('div', { className: 'bnv-settings-footer' },
         confirming
@@ -1029,7 +1116,7 @@ window.__ModuleLoader__.load({
       return h(React.Fragment, null,
         h('style', { key: 'bnv-style' }, CSS + nameCss(snapshot.styles) + projectIconCss(snapshot.icons)
           + itemColorCss(snapshot.itemColors) + chatStyleCss(snapshot.chatStyle, activeChatId)
-          + rowGapCss(snapshot.rowGap)),
+          + rowGapCss(snapshot.rowGap) + sidebarCss(snapshot.sidebarColor, snapshot.sidebarOpacity)),
         dialog === null ? null : h('div', {
           key: 'bnv-backdrop',
           className: 'bnv-backdrop',
