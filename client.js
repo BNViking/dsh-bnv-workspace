@@ -99,6 +99,7 @@ window.__ModuleLoader__.load({
       'icon.chatTarget': 'Chat “{name}”',
       'icon.projectTarget': 'Project “{name}”',
       'icon.label': 'Icon',
+      'icon.emoji': 'Emoji',
       'icon.upload': 'Upload…',
       'icon.remove': 'No icon',
       'icon.done': 'Done',
@@ -186,6 +187,7 @@ window.__ModuleLoader__.load({
       'icon.chatTarget': 'Чат «{name}»',
       'icon.projectTarget': 'Проект «{name}»',
       'icon.label': 'Иконка',
+      'icon.emoji': 'Эмодзи',
       'icon.upload': 'Загрузить…',
       'icon.remove': 'Без иконки',
       'icon.done': 'Готово',
@@ -222,6 +224,12 @@ window.__ModuleLoader__.load({
       { id: 'bolt', title: { en: 'Bolt', ru: 'Молния' }, d: 'M13 2L4 14h6l-1 8 9-12h-6z' },
       { id: 'flag', title: { en: 'Flag', ru: 'Флаг' }, d: 'M6 21V4M6 4h10l-2 4 2 4H6' },
       { id: 'bulb', title: { en: 'Idea', ru: 'Идея' }, d: 'M9 18h6M10 21h4M12 3a6 6 0 00-3.5 10.9V16h7v-2.1A6 6 0 0012 3z' },
+    ]
+    const EMOJI = [
+      '⭐', '🔥', '🚀', '✅', '❌', '⚠️', '💡', '🎯', '🧠', '📌',
+      '📚', '💻', '🛠️', '📊', '🔍', '⚙️', '🧪', '🎨', '🎉', '❤️',
+      '👍', '👀', '🧩', '🏷️', '🗂️', '💬', '🤖', '☕', '🌙', '⚡',
+      '🔔', '🧭', '📈', '🗓️', '✨', '💾', '🔒', '🐞', '🎵', '🌍',
     ]
     const GEAR = 'M12 9a3 3 0 100 6 3 3 0 000-6zM19.4 15a1.7 1.7 0 00.3 1.9l.1.1a2 2 0 01-2.8 2.8l-.1-.1a1.7 1.7 0 00-1.9-.3 1.7 1.7 0 00-1 1.5V21a2 2 0 01-4 0v-.1a1.7 1.7 0 00-1.1-1.5 1.7 1.7 0 00-1.9.3l-.1.1a2 2 0 01-2.8-2.8l.1-.1a1.7 1.7 0 00.3-1.9 1.7 1.7 0 00-1.5-1H3a2 2 0 010-4h.1a1.7 1.7 0 001.5-1.1 1.7 1.7 0 00-.3-1.9l-.1-.1a2 2 0 012.8-2.8l.1.1a1.7 1.7 0 001.9.3H9a1.7 1.7 0 001-1.5V3a2 2 0 014 0v.1a1.7 1.7 0 001 1.5 1.7 1.7 0 001.9-.3l.1-.1a2 2 0 012.8 2.8l-.1.1a1.7 1.7 0 00-.3 1.9V9a1.7 1.7 0 001.5 1H21a2 2 0 010 4h-.1a1.7 1.7 0 00-1.5 1z'
 
@@ -544,6 +552,12 @@ window.__ModuleLoader__.load({
       if (spec.startsWith('data:')) {
         return h('img', { src: spec.slice('data:'.length), width: size, height: size, alt: '' })
       }
+      if (spec.startsWith('emoji:')) {
+        return h('span', {
+          className: 'bnv-emoji-icon',
+          style: { fontSize: `${size}px`, lineHeight: 1 },
+        }, spec.slice('emoji:'.length))
+      }
       return null
     }
 
@@ -586,7 +600,11 @@ window.__ModuleLoader__.load({
         const iconSelector = scope === 'chat'
           ? '[data-row-key^="session:"] > span:first-child'
           : '[data-row-key^="workspace:"] > span:first-child'
-        return rowRules.join('') + `${iconSelector}{color:${color}}` + `${selector}{${rules.join(';')}}`
+        const scheduleMark = scope === 'chat'
+          ? `[data-row-key^="session:"] [data-session-schedule-mark]{color:${color} !important}`
+          : ''
+        return rowRules.join('') + `${iconSelector}{color:${color}}` + scheduleMark
+          + `${selector}{${rules.join(';')}}`
       }
       return build('chat') + build('project')
     }
@@ -609,6 +627,12 @@ window.__ModuleLoader__.load({
           rules.push(`${cell}>svg{display:none}`)
           rules.push(`${cell}::before{content:'';display:inline-block;width:16px;height:16px;`
             + `background:url("${url}") center/contain no-repeat}`)
+        } else if (spec.startsWith('emoji:')) {
+          const char = spec.slice('emoji:'.length).replace(/["\\]/g, '')
+          if (char.length === 0) continue
+          rules.push(`${cell}>svg{display:none}`)
+          rules.push(`${cell}::before{content:"${char}";display:inline-flex;align-items:center;`
+            + `justify-content:center;width:16px;height:16px;font-size:14px;line-height:1}`)
         }
       }
       return rules.join('')
@@ -637,6 +661,7 @@ window.__ModuleLoader__.load({
       const size = Number(style.size)
       const tracking = style.tracking === 'narrow' ? '-0.02em' : style.tracking === 'wide' ? '0.04em' : 'normal'
       return `[data-row-key="session:${id}"] > span:first-child{color:${color}}`
+        + `[data-row-key="session:${id}"] [data-session-schedule-mark]{color:${color} !important}`
         + `[data-row-key="session:${id}"] > span:nth-child(2){`
         + `text-transform:${transform};font-family:${family};font-weight:${weight};`
         + `color:${color};font-size:${Number.isFinite(size) ? size : 100}%;letter-spacing:${tracking}}`
@@ -647,6 +672,7 @@ window.__ModuleLoader__.load({
       for (const [id, color] of Object.entries(itemColors.sessions)) {
         if (!/^[A-Za-z0-9_-]+$/.test(id) || !/^#[0-9a-f]{6}$/i.test(String(color))) continue
         rules.push(`[data-row-key="session:${id}"]>span:first-child{color:${color}}`)
+        rules.push(`[data-row-key="session:${id}"] [data-session-schedule-mark]{color:${color} !important}`)
         rules.push(`[data-row-key="session:${id}"]>span:nth-child(2){color:${color}}`)
       }
       for (const [id, color] of Object.entries(itemColors.projects)) {
@@ -744,8 +770,13 @@ window.__ModuleLoader__.load({
       .bnv-upload{display:inline-flex;align-items:center;justify-content:center;height:32px;padding:0 10px;border:1px solid var(--dsw-alias-border-l1);border-radius:8px;color:var(--dsw-alias-label-primary);cursor:pointer}
       .bnv-upload:hover{border-color:var(--dsw-alias-label-secondary)}
       .bnv-upload input{display:none}
-      .bnv-row-icon{display:inline-flex;align-items:center;justify-content:center;width:16px;height:16px;color:var(--dsw-alias-label-secondary)}
+      .bnv-row-icon{display:inline-flex;align-items:center;justify-content:center;width:16px;height:16px;color:inherit}
       .bnv-row-icon img{display:block;border-radius:4px}
+      .bnv-emoji-icon{display:inline-flex;align-items:center;justify-content:center;width:16px;height:16px;overflow:hidden}
+      .bnv-emoji-grid{display:grid;grid-template-columns:repeat(8,1fr);gap:4px;max-height:132px;overflow-y:auto;padding:2px}
+      .bnv-emoji-choice{display:inline-flex;align-items:center;justify-content:center;width:26px;height:26px;padding:0;border:0;border-radius:6px;background:transparent;font-size:16px;line-height:1;cursor:pointer}
+      .bnv-emoji-choice:hover{background:color-mix(in srgb,var(--dsw-alias-label-primary) 9%,transparent)}
+      .bnv-emoji-choice[aria-pressed="true"]{background:color-mix(in srgb,var(--dsw-alias-brand-primary) 18%,transparent)}
       .bnv-settings{display:flex;flex-direction:column;gap:16px;max-width:720px;color:var(--dsw-alias-label-primary)}
       .bnv-settings-title{margin:0;font-size:16px;line-height:24px;font-weight:500;color:var(--dsw-alias-label-primary)}
       .bnv-settings-intro{margin:0;font-size:14px;line-height:22px;color:var(--dsw-alias-label-secondary)}
@@ -1209,6 +1240,18 @@ window.__ModuleLoader__.load({
               onClick: () => { setError(null); removeIcon(dialog.scope, dialog.targetId) },
             }, t('icon.remove'))])),
           error === null ? null : h('p', { className: 'bnv-error', role: 'alert' }, error)),
+        h('div', { className: 'bnv-icon-block' },
+          h('span', { className: 'bnv-group-label' }, t('icon.emoji')),
+          h('div', { className: 'bnv-emoji-grid' },
+            ...EMOJI.map(emoji => h('button', {
+              key: emoji,
+              type: 'button',
+              className: 'bnv-emoji-choice',
+              title: emoji,
+              'aria-label': emoji,
+              'aria-pressed': current === `emoji:${emoji}` ? 'true' : 'false',
+              onClick: () => choose(`emoji:${emoji}`),
+            }, emoji)))),
         h('div', { className: 'bnv-icon-block' },
           h('span', { className: 'bnv-group-label' }, t('icon.color.label')),
           h('div', { className: 'bnv-icon-grid' },

@@ -12,7 +12,7 @@ BNV WorkSpace turns the DeepSeek Harness sidebar into a tidy workspace: readable
 
 - **Styled names** — case, font family (any installed family), weight, color (including a custom one), size 60–130 %, letter spacing, and a chat indent (0–16 px), configured separately for all chats and all projects. The left icon follows the title color. The Chats tab also styles whichever chat is open; the style follows the selection.
 - **Compact top bar** — one right-aligned row with the logo, New session, the panel section icons (Plugins, Automation tasks, Context overview, …), and Settings. The shipped vertical panel list and the wide New session row are hidden; the collapsed rail keeps its icons. General also controls the spacing between sidebar rows (−16–16 px) and the sidebar background color/transparency.
-- **Per-row identity** — the “…” menu of a chat or a project offers **Customize view…**: a built-in icon, your own image (downscaled to 64 px), and a text color that overrides the shared one for that row only.
+- **Per-row identity** — the “…” menu of a chat or a project offers **Customize view…**: a built-in icon, an emoji, your own image (downscaled to 64 px), and a text color that overrides the shared one for that row only.
 - **Permanent deletion** — **Delete forever…** erases the chat log (and every subagent session) from disk, or a project with all chats inside. There is no trash and no undo; the project folder on disk is left untouched.
 - **“Projects” naming** — the shipped “Workspaces” section title is displayed as “Projects”.
 - **Russian and English UI** — Russian when DSH is Russian, English otherwise.
@@ -82,7 +82,7 @@ BNV WorkSpace превращает боковую панель DeepSeek Harness 
 
 - **Оформление имён** — регистр, шрифт (любое установленное семейство), толщина, цвет (включая свой), размер 60–130 %, межбуквенный интервал и отступ чатов (0–16 px); настраивается отдельно для всех чатов и всех проектов. Иконка слева окрашивается в цвет названия. Во вкладке «Чаты» есть подраздел, который оформляет открытый сейчас чат и следует за переключением.
 - **Компактная верхняя строка** — одна строка, выровненная вправо: логотип, «Новая сессия», иконки разделов панели (Плагины, Задачи автоматизации, Обзор контекста, …) и «Настройки». Штатный вертикальный список разделов и широкая строка новой сессии скрыты; в свёрнутом рельсе иконки остаются. В «Общих» также настраиваются отступ между строками (−16–16 px) и фон бокового меню (цвет и прозрачность).
-- **Своя строка** — в меню «…» у чата или проекта есть **Настроить вид…**: встроенная иконка, своя картинка (уменьшается до 64 px) и цвет подписи, который перекрывает общий только для этой строки.
+- **Своя строка** — в меню «…» у чата или проекта есть **Настроить вид…**: встроенная иконка, эмодзи, своя картинка (уменьшается до 64 px) и цвет подписи, который перекрывает общий только для этой строки.
 - **Удаление навсегда** — **Удалить навсегда…** стирает с диска журнал чата (вместе со всеми подсессиями) или проект со всеми чатами внутри. Корзины и отмены нет; папка проекта на диске остаётся.
 - **«Проекты»** — штатный заголовок «Рабочие пространства» показывается как «Проекты».
 - **Русский и английский интерфейс** — русский, когда DSH на русском, иначе английский.

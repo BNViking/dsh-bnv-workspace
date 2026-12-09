@@ -2,6 +2,16 @@
 
 Формат — [Keep a Changelog](https://keepachangelog.com/ru/1.0.0/), версии — [Semantic Versioning](https://semver.org/lang/ru/).
 
+## [1.7.0] — 2026-12-09
+
+### Добавлено
+
+- В «Настроить вид…» — выбор **эмодзи** для иконки строки (40 значков), работает для чатов и проектов.
+
+### Исправлено
+
+- Цвет ведущей иконки чата теперь действительно следует за цветом названия: перекрыт цвет штатной метки расписания (`[data-session-schedule-mark]`) и собственных иконок.
+
 ## [1.6.0] — 2026-12-09
 
 ### Добавлено
@@ -191,6 +201,7 @@
 
 ### English summary
 
+- **1.7.0** — added an **emoji** icon picker (40 emoji) for chats and projects in “Customize view…”, and fixed the chat leading icon color: the shipped schedule mark and the plugin’s own icons now follow the title color.
 - **1.6.0** — the leading icon of a chat/project now uses the same color as its title, for the shared chat/project style, the selected-chat style, and the per-row color.
 - **1.5.6** — negative row spacing no longer overlaps rows: the chat row height shrinks (down to 18 px) instead of using a negative outer margin, so the selected/hover highlight shrinks with it; positive values keep the previous behavior.
 - **1.5.5** — restored the sidebar background and transparency: 1.5.4 painted the column with a selector that did not match the live DOM while making the root transparent, so no color appeared. The root is painted again; the window title row stays untouched.
