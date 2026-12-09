@@ -562,9 +562,10 @@ window.__ModuleLoader__.load({
         }
         if (style.weight === 'medium') rules.push('font-weight:500')
         if (style.weight === 'bold') rules.push('font-weight:700')
-        if (style.color === 'accent') rules.push('color:var(--dsw-alias-brand-primary)')
-        else if (style.color === 'muted') rules.push('color:var(--dsw-alias-label-secondary)')
-        else if (/^#[0-9a-f]{6}$/i.test(String(style.color))) rules.push(`color:${style.color}`)
+        const color = style.color === 'accent' ? 'var(--dsw-alias-brand-primary)'
+          : style.color === 'muted' ? 'var(--dsw-alias-label-secondary)'
+            : /^#[0-9a-f]{6}$/i.test(String(style.color)) ? style.color : 'var(--dsw-alias-label-primary)'
+        rules.push(`color:${color}`)
         const size = Number(style.size)
         if (Number.isFinite(size) && size >= 60 && size <= 130 && size !== 100) rules.push(`font-size:${size}%`)
         if (style.tracking === 'narrow') rules.push('letter-spacing:-0.02em')
@@ -582,7 +583,10 @@ window.__ModuleLoader__.load({
         const selector = scope === 'chat'
           ? '[data-row-key^="session:"] > span:nth-child(2)'
           : '[data-row-key^="workspace:"] > span:nth-child(3)'
-        return rowRules.join('') + `${selector}{${rules.join(';')}}`
+        const iconSelector = scope === 'chat'
+          ? '[data-row-key^="session:"] > span:first-child'
+          : '[data-row-key^="workspace:"] > span:first-child'
+        return rowRules.join('') + `${iconSelector}{color:${color}}` + `${selector}{${rules.join(';')}}`
       }
       return build('chat') + build('project')
     }
@@ -632,7 +636,8 @@ window.__ModuleLoader__.load({
           : /^#[0-9a-f]{6}$/i.test(String(style.color)) ? style.color : 'inherit'
       const size = Number(style.size)
       const tracking = style.tracking === 'narrow' ? '-0.02em' : style.tracking === 'wide' ? '0.04em' : 'normal'
-      return `[data-row-key="session:${id}"] > span:nth-child(2){`
+      return `[data-row-key="session:${id}"] > span:first-child{color:${color}}`
+        + `[data-row-key="session:${id}"] > span:nth-child(2){`
         + `text-transform:${transform};font-family:${family};font-weight:${weight};`
         + `color:${color};font-size:${Number.isFinite(size) ? size : 100}%;letter-spacing:${tracking}}`
     }
@@ -641,10 +646,12 @@ window.__ModuleLoader__.load({
       const rules = []
       for (const [id, color] of Object.entries(itemColors.sessions)) {
         if (!/^[A-Za-z0-9_-]+$/.test(id) || !/^#[0-9a-f]{6}$/i.test(String(color))) continue
+        rules.push(`[data-row-key="session:${id}"]>span:first-child{color:${color}}`)
         rules.push(`[data-row-key="session:${id}"]>span:nth-child(2){color:${color}}`)
       }
       for (const [id, color] of Object.entries(itemColors.projects)) {
         if (!/^[A-Za-z0-9_-]+$/.test(id) || !/^#[0-9a-f]{6}$/i.test(String(color))) continue
+        rules.push(`[data-row-key="workspace:${id}"]>span:first-child{color:${color}}`)
         rules.push(`[data-row-key="workspace:${id}"]>span:nth-child(3){color:${color}}`)
       }
       return rules.join('')

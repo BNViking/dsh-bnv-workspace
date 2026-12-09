@@ -2,6 +2,12 @@
 
 Формат — [Keep a Changelog](https://keepachangelog.com/ru/1.0.0/), версии — [Semantic Versioning](https://semver.org/lang/ru/).
 
+## [1.6.0] — 2026-12-09
+
+### Добавлено
+
+- Иконка слева от названия чата/проекта теперь окрашивается **тем же цветом, что и текст**: работает для общих настроек чатов/проектов, для «Оформления выбранного чата» и для цвета отдельной строки из «Настроить вид…».
+
 ## [1.5.6] — 2026-12-09
 
 ### Изменено
@@ -185,6 +191,7 @@
 
 ### English summary
 
+- **1.6.0** — the leading icon of a chat/project now uses the same color as its title, for the shared chat/project style, the selected-chat style, and the per-row color.
 - **1.5.6** — negative row spacing no longer overlaps rows: the chat row height shrinks (down to 18 px) instead of using a negative outer margin, so the selected/hover highlight shrinks with it; positive values keep the previous behavior.
 - **1.5.5** — restored the sidebar background and transparency: 1.5.4 painted the column with a selector that did not match the live DOM while making the root transparent, so no color appeared. The root is painted again; the window title row stays untouched.
 - **1.5.4** — numeric settings are sliders: background transparency 0–100 % (100 = fully transparent), row spacing −16…16 px, text size 60–130 %, chat indent 0–20 px. The sidebar color paints the column while the root stays transparent, so transparency is visible and the window title row keeps its theme; the old opacity value is migrated.
