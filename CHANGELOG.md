@@ -2,6 +2,12 @@
 
 Формат — [Keep a Changelog](https://keepachangelog.com/ru/1.0.0/), версии — [Semantic Versioning](https://semver.org/lang/ru/).
 
+## [1.1.0] — 2026-12-09
+
+### Добавлено
+
+- Настройка **«Отступ»** во вкладке «Чаты»: 0, 4, 8, 12 или 16 px. По умолчанию — 8 px; отступ сдвигает строки чатов вправо, не меняя ширину и фон строки.
+
 ## [1.0.4] — 2026-12-08
 
 ### Исправлено
@@ -80,6 +86,7 @@
 
 ### English summary
 
+- **1.1.0** — added the **Indent** setting to the Chats tab (0/4/8/12/16 px, default 8 px), shifting chat rows to the right without changing row width or background.
 - **1.0.4** — permanent deletion now checks the session log's write ownership instead of the in-memory session store, so a retained or background-loaded chat no longer blocks deletion; a genuinely held log reports the real reason and suggests closing the window or restarting DSH.
 - **1.0.3** — the plugin list now shows **BNV WorkSpace** (`meta.title` in both locales) and the new Viking icon (`icon.webp`, 1700×1700, 158 KiB); no functional changes.
 - **1.0.2** — replaced the compact top bar screenshot with the current one (logo, New session, panel sections, Settings); the image URL is pinned to `v1.0.2`. No functional changes.

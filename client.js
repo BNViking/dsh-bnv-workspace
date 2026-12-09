@@ -16,7 +16,7 @@ window.__ModuleLoader__.load({
     const COLOR_KEY = 'dsh.bnv-workspace.item-colors.v1'
     const TOPBAR_KEY = 'dsh.bnv-workspace.general.v2'
     const DEFAULTS = Object.freeze({
-      case: 'none', font: 'none', weight: 'none', color: 'none', colorCustom: '#c7c9d1', size: '100', tracking: 'none',
+      case: 'none', font: 'none', weight: 'none', color: 'none', colorCustom: '#c7c9d1', size: '100', tracking: 'none', indent: '8',
     })
     const SIZE_OPTIONS = [60, 70, 80, 90, 100, 110, 120, 130].map(value => [String(value), `${value}%`])
     const FAMILY_PREFIX = 'family:'
@@ -31,6 +31,7 @@ window.__ModuleLoader__.load({
       { key: 'color', label: 'group.color', options: [['none', 'opt.color.default'], ['accent', 'opt.color.accent'], ['muted', 'opt.color.muted']] },
       { key: 'size', label: 'group.size', options: SIZE_OPTIONS, literal: true },
       { key: 'tracking', label: 'group.tracking', options: [['none', 'opt.tracking.default'], ['narrow', 'opt.tracking.narrow'], ['wide', 'opt.tracking.wide']] },
+      { key: 'indent', label: 'group.indent', options: [['0', '0'], ['4', '4 px'], ['8', '8 px'], ['12', '12 px'], ['16', '16 px']], literal: true },
     ]
     const TABS = [
       { key: 'general', label: 'settings.tab.general', icon: 'M12 9a3 3 0 100 6 3 3 0 000-6zM19.4 15a1.7 1.7 0 00.3 1.9l.1.1a2 2 0 01-2.8 2.8l-.1-.1a1.7 1.7 0 00-1.9-.3 1.7 1.7 0 00-1 1.5V21a2 2 0 01-4 0v-.1a1.7 1.7 0 00-1.1-1.5 1.7 1.7 0 00-1.9.3l-.1.1a2 2 0 01-2.8-2.8l.1-.1a1.7 1.7 0 00.3-1.9 1.7 1.7 0 00-1.5-1H3a2 2 0 010-4h.1a1.7 1.7 0 001.5-1.1 1.7 1.7 0 00-.3-1.9l-.1-.1a2 2 0 012.8-2.8l.1.1a1.7 1.7 0 001.9.3H9a1.7 1.7 0 001-1.5V3a2 2 0 014 0v.1a1.7 1.7 0 001 1.5 1.7 1.7 0 001.9-.3l.1-.1a2 2 0 012.8 2.8l-.1.1a1.7 1.7 0 00-.3 1.9V9a1.7 1.7 0 001.5 1H21a2 2 0 010 4h-.1a1.7 1.7 0 00-1.5 1z' },
@@ -64,6 +65,7 @@ window.__ModuleLoader__.load({
       'group.color': 'Color',
       'group.size': 'Size',
       'group.tracking': 'Letter spacing',
+      'group.indent': 'Indent',
       'opt.case.default': 'Default',
       'opt.case.upper': 'UPPERCASE',
       'opt.case.lower': 'lowercase',
@@ -142,6 +144,7 @@ window.__ModuleLoader__.load({
       'group.color': 'Цвет',
       'group.size': 'Размер',
       'group.tracking': 'Интервал',
+      'group.indent': 'Отступ',
       'opt.case.default': 'Обычный',
       'opt.case.upper': 'ВЕРХНИЙ',
       'opt.case.lower': 'нижний',
@@ -253,6 +256,8 @@ window.__ModuleLoader__.load({
       if (legacy[style.size] !== undefined) style.size = legacy[style.size]
       const size = Number(style.size)
       if (!Number.isFinite(size) || size < 60 || size > 130) style.size = '100'
+      const indent = Number(style.indent)
+      if (!Number.isFinite(indent) || indent < 0 || indent > 32) style.indent = DEFAULTS.indent
       if (!/^#[0-9a-f]{6}$/i.test(String(style.colorCustom))) style.colorCustom = DEFAULTS.colorCustom
       if (style.color !== 'none' && style.color !== 'accent' && style.color !== 'muted' && !/^#[0-9a-f]{6}$/i.test(String(style.color))) {
         style.color = 'none'
@@ -479,11 +484,20 @@ window.__ModuleLoader__.load({
         if (Number.isFinite(size) && size >= 60 && size <= 130 && size !== 100) rules.push(`font-size:${size}%`)
         if (style.tracking === 'narrow') rules.push('letter-spacing:-0.02em')
         if (style.tracking === 'wide') rules.push('letter-spacing:0.04em')
-        if (rules.length === 0) return ''
+        const rowRules = []
+        if (scope === 'chat') {
+          const indent = Number(style.indent)
+          if (Number.isFinite(indent) && indent > 0) {
+            rowRules.push('[data-row-key^="session:"]{padding-inline-start:calc('
+              + 'var(--dsh-sidebar-row-padding) - var(--dsh-sidebar-paint-inset)'
+              + ` + var(--dsh-workspace-indent, 0px) + ${indent}px)}`)
+          }
+        }
+        if (rules.length === 0) return rowRules.join('')
         const selector = scope === 'chat'
           ? '[data-row-key^="session:"] > span:nth-child(2)'
           : '[data-row-key^="workspace:"] > span:nth-child(3)'
-        return `${selector}{${rules.join(';')}}`
+        return rowRules.join('') + `${selector}{${rules.join(';')}}`
       }
       return build('chat') + build('project')
     }
@@ -794,7 +808,7 @@ window.__ModuleLoader__.load({
         fontChoices.push([style.font, String(style.font).slice(FAMILY_PREFIX.length)])
       }
       const styleRows = h('div', { className: 'bnv-settings-scope' },
-        ...GROUPS.map(group => h('div', { className: 'bnv-settings-row', key: group.key },
+        ...GROUPS.filter(group => group.key !== 'indent' || tab === 'chat').map(group => h('div', { className: 'bnv-settings-row', key: group.key },
           h('span', { className: 'bnv-settings-label' }, t(group.label)),
           group.key === 'font'
             ? h('select', {
