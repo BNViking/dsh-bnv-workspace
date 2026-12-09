@@ -662,11 +662,9 @@ window.__ModuleLoader__.load({
       const level = Number(transparency)
       const alpha = Number.isFinite(level) ? Math.min(100, Math.max(0, 100 - level)) : 100
       const value = alpha === 100 ? color : `color-mix(in srgb, ${color} ${alpha}%, transparent)`
-      // Paint the sidebar column (one level above the root) and clear the
-      // root, so the custom color sits over the frame and the window title
-      // row — which shares the theme token — keeps its color.
-      return `div:has(> div:has(> div > [data-sidebar-scrollport])){background-color:${value} !important}`
-        + `div:has(> div > [data-sidebar-scrollport]){background-color:transparent !important}`
+      // Paint the sidebar root itself; the window frame and title row share
+      // the theme token and stay untouched.
+      return `div:has(> div > [data-sidebar-scrollport]){background-color:${value} !important}`
     }
 
     function themeSidebarColor() {

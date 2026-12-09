@@ -2,6 +2,12 @@
 
 Формат — [Keep a Changelog](https://keepachangelog.com/ru/1.0.0/), версии — [Semantic Versioning](https://semver.org/lang/ru/).
 
+## [1.5.5] — 2026-12-09
+
+### Исправлено
+
+- Смена фона и прозрачность снова работают: в 1.5.4 красилась колонка по селектору, который в живом DOM не срабатывал, а корень сайдбара оставался прозрачным — поэтому цвет «пропадал». Вернул покраску корня сайдбара; верхняя полоса окна при этом не меняется.
+
 ## [1.5.4] — 2026-12-09
 
 ### Изменено
@@ -173,6 +179,7 @@
 
 ### English summary
 
+- **1.5.5** — restored the sidebar background and transparency: 1.5.4 painted the column with a selector that did not match the live DOM while making the root transparent, so no color appeared. The root is painted again; the window title row stays untouched.
 - **1.5.4** — numeric settings are sliders: background transparency 0–100 % (100 = fully transparent), row spacing −16…16 px, text size 60–130 %, chat indent 0–20 px. The sidebar color paints the column while the root stays transparent, so transparency is visible and the window title row keeps its theme; the old opacity value is migrated.
 - **1.5.3** — removed the dark bottom fade over the last sidebar rows (the shipped scroll fade is hidden).
 - **1.5.2** — the sidebar background no longer tints the window title row: the color is painted on the sidebar root itself (selected via `[data-sidebar-scrollport]`) instead of the shared theme token used by the window frame.
