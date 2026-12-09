@@ -654,7 +654,11 @@ window.__ModuleLoader__.load({
       const gap = Number(value)
       if (!Number.isFinite(gap) || gap < -16 || gap > 16) return ''
       const rows = '[data-row-key^="session:"],[data-row-key^="workspace:"],[data-row-key^="overflow:"]'
-      return `${rows}{margin-top:${gap}px}`
+      if (gap >= 0) return `${rows}{margin-top:${gap}px}`
+      // Negative spacing must shrink the row itself: a negative margin would
+      // overlap the next row and leave the selected highlight covering it.
+      return `${rows}{margin-top:0}`
+        + `[data-row-key^="session:"]{height:max(18px,calc(32px + ${gap}px))}`
     }
 
     function sidebarCss(color, transparency) {
