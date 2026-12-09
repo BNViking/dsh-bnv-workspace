@@ -2,6 +2,12 @@
 
 Формат — [Keep a Changelog](https://keepachangelog.com/ru/1.0.0/), версии — [Semantic Versioning](https://semver.org/lang/ru/).
 
+## [1.7.1] — 2026-12-09
+
+### Изменено
+
+- Набор эмодзи расширен до полной таблицы snipp.ru: **1639 значков**, сгруппированных по 11 разделам (Смайлики, Эмоции, Люди, Животные, Природа, Еда и напитки, Места и путешествия, Мероприятия и праздники, Объекты и вещи, Символы, Флаги). Названия разделов локализованы (ru/en).
+
 ## [1.7.0] — 2026-12-09
 
 ### Добавлено
@@ -201,6 +207,7 @@
 
 ### English summary
 
+- **1.7.1** — the emoji picker now contains all **1639 emoji** from the snipp.ru table, grouped into 11 localized sections (Smileys, Emotions, People, Animals, Nature, Food & drink, Travel & places, Activities & events, Objects, Symbols, Flags).
 - **1.7.0** — added an **emoji** icon picker (40 emoji) for chats and projects in “Customize view…”, and fixed the chat leading icon color: the shipped schedule mark and the plugin’s own icons now follow the title color.
 - **1.6.0** — the leading icon of a chat/project now uses the same color as its title, for the shared chat/project style, the selected-chat style, and the per-row color.
 - **1.5.6** — negative row spacing no longer overlaps rows: the chat row height shrinks (down to 18 px) instead of using a negative outer margin, so the selected/hover highlight shrinks with it; positive values keep the previous behavior.
