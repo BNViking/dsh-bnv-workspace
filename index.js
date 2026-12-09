@@ -73,6 +73,12 @@ async function eraseChat(ctx, id, text) {
     const held = await heldByWriter(ctx, ids)
     if (held.length > 0) {
       try {
+        const erased = await eraseChatNow(ctx, ids)
+        return ok(text.chatDone(erased))
+      } catch {
+        // Only a real file lock (which the OS refuses to release) needs a restart.
+      }
+      try {
         await enqueue('sessions', id)
         return ok(text.queuedChat)
       } catch {
@@ -100,6 +106,12 @@ async function eraseProject(ctx, id, text) {
     const targets = [...ids]
     const held = await heldByWriter(ctx, targets)
     if (held.length > 0) {
+      try {
+        const erased = await eraseProjectNow(ctx, id)
+        return ok(text.projectDone(workspace.title, targets.length, erased))
+      } catch {
+        // Only a real file lock needs a restart.
+      }
       try {
         await enqueue('projects', id)
         return ok(text.queuedProject(workspace.title))
@@ -213,7 +225,7 @@ async function heldByWriter(ctx, ids) {
     let owned = false
     // Switching chats releases the previous view's writer asynchronously;
     // retry briefly so an immediately-following deletion does not lose that race.
-    for (let attempt = 0; attempt < 12; attempt++) {
+    for (let attempt = 0; attempt < 3; attempt++) {
       try {
         const handle = await ctx.sessionPersistence.open(id, 'write')
         await handle.close()

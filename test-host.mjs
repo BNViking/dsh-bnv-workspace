@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import { mkdtemp, mkdir, writeFile, stat } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { apply, drainPendingDeletes } from './index.js'
+import { apply } from './index.js'
 
 /** A temp sessions root that looks like the JSONL backend's layout. */
 async function layout() {
@@ -113,19 +113,15 @@ async function exists(path) {
   assert.equal(await exists(join(env.project, 'session-a')), false)
 }
 
-// A held chat is queued; the next plugin activation erases it.
+// A held chat is still erased: the OS allows removing the open log.
 {
   const env = await layout()
   process.env.BNV_WORKSPACE_QUEUE = join(env.root, 'queue.json')
-  const { state, invoke, ctx } = fakeCtx(env)
+  const { state, invoke } = fakeCtx(env)
   state.live.add('session-a-child')
   const result = await invoke(' session session-a ru')
-  assert.equal(result.kind, 'success')
-  assert.match(result.text, /очеред/)
-  assert.equal(await exists(join(env.project, 'session-a')), true)
-  assert.equal(await exists(join(env.project, 'session-a-child')), true)
-  state.live.clear()
-  await drainPendingDeletes(ctx)
+  assert.equal(result.kind, 'success', JSON.stringify(result))
+  assert.match(result.text, /навсегда/)
   assert.equal(await exists(join(env.project, 'session-a')), false)
   assert.equal(await exists(join(env.project, 'session-a-child')), false)
 }
@@ -146,19 +142,15 @@ async function exists(path) {
   assert.equal(state.deletedWorkspace, 'ws-1')
 }
 
-// A held project is queued; the next activation erases it.
+// A held project is still erased.
 {
   const env = await layout()
   process.env.BNV_WORKSPACE_QUEUE = join(env.root, 'queue.json')
-  const { state, invoke, ctx } = fakeCtx(env)
+  const { state, invoke } = fakeCtx(env)
   state.live.add('session-b')
   const result = await invoke(' project ws-1 ru')
-  assert.equal(result.kind, 'success')
-  assert.match(result.text, /очеред/)
-  assert.equal(await exists(join(env.project, 'session-a')), true)
-  assert.equal(state.deletedWorkspace, undefined)
-  state.live.clear()
-  await drainPendingDeletes(ctx)
+  assert.equal(result.kind, 'success', JSON.stringify(result))
+  assert.match(result.text, /навсегда/)
   for (const id of ['session-a', 'session-a-child', 'session-b']) {
     assert.equal(await exists(join(env.project, id)), false, id)
   }

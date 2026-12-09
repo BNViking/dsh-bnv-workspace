@@ -2,6 +2,13 @@
 
 Формат — [Keep a Changelog](https://keepachangelog.com/ru/1.0.0/), версии — [Semantic Versioning](https://semver.org/lang/ru/).
 
+## [1.3.1] — 2026-12-09
+
+### Исправлено
+
+- Удаление удерживаемого чата больше не откладывается: плагин пробует реальное удаление журнала даже при живом writer. На этой системе ОС разрешает удалить/переименовать открытый лог (проверено на реальном чате), поэтому чат стирается сразу.
+- Очередь на следующий запуск остаётся только страховкой на случай, если ОС действительно заблокирует файл.
+
 ## [1.3.0] — 2026-12-09
 
 ### Добавлено
@@ -107,6 +114,7 @@
 
 ### English summary
 
+- **1.3.1** — a log held by a cached DSH agent is now deleted immediately: the plugin attempts the real removal despite the writer (verified that the OS allows removing the open log), with the next-start queue kept only as a fallback for a genuine file lock.
 - **1.3.0** — a chat or project whose log is still held by DSH is now queued for deletion and erased on the next DSH start, so recently opened chats can be deleted despite the process keeping their agents cached; no public DSH API closes a cached agent.
 - **1.2.0** — added **Row spacing** to General (0/2/4/6/8 px, default 2), fixed the raw `group.indent` label with a local fallback, and made deletion retry the log write ownership for up to 1.8 s after switching chats.
 - **1.1.0** — added the **Indent** setting to the Chats tab (0/4/8/12/16 px, default 8 px), shifting chat rows to the right without changing row width or background.
