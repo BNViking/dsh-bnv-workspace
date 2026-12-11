@@ -29,10 +29,14 @@ window.__ModuleLoader__.load({
       { key: 'case', label: 'group.case', options: [['none', 'opt.case.default'], ['upper', 'opt.case.upper'], ['lower', 'opt.case.lower'], ['capitalize', 'opt.case.capitalize']] },
       { key: 'font', label: 'group.font', options: [['none', 'opt.font.default'], ['mono', 'opt.font.mono'], ['serif', 'opt.font.serif']] },
       { key: 'weight', label: 'group.weight', options: [['none', 'opt.weight.default'], ['medium', 'opt.weight.medium'], ['bold', 'opt.weight.bold']] },
-      { key: 'color', label: 'group.color', options: [['none', 'opt.color.default'], ['accent', 'opt.color.accent'], ['muted', 'opt.color.muted']] },
+      { key: 'color', label: 'group.color', options: [['none', 'opt.color.default']] },
       { key: 'size', label: 'group.size', options: SIZE_OPTIONS, literal: true },
       { key: 'tracking', label: 'group.tracking', options: [['none', 'opt.tracking.default'], ['narrow', 'opt.tracking.narrow'], ['wide', 'opt.tracking.wide']] },
       { key: 'indent', label: 'group.indent', options: [['0', '0'], ['4', '4 px'], ['8', '8 px'], ['12', '12 px'], ['16', '16 px']], literal: true },
+    ]
+    const PALETTE = [
+      '#ff6b6b', '#ffa94d', '#ffd43b', '#69db7c', '#38d9a9',
+      '#4dabf7', '#9775fa', '#f783ac', '#ced4da', '#ffffff',
     ]
     const TABS = [
       { key: 'general', label: 'settings.tab.general', icon: 'M12 9a3 3 0 100 6 3 3 0 000-6zM19.4 15a1.7 1.7 0 00.3 1.9l.1.1a2 2 0 01-2.8 2.8l-.1-.1a1.7 1.7 0 00-1.9-.3 1.7 1.7 0 00-1 1.5V21a2 2 0 01-4 0v-.1a1.7 1.7 0 00-1.1-1.5 1.7 1.7 0 00-1.9.3l-.1.1a2 2 0 01-2.8-2.8l.1-.1a1.7 1.7 0 00.3-1.9 1.7 1.7 0 00-1.5-1H3a2 2 0 010-4h.1a1.7 1.7 0 001.5-1.1 1.7 1.7 0 00-.3-1.9l-.1-.1a2 2 0 012.8-2.8l.1.1a1.7 1.7 0 001.9.3H9a1.7 1.7 0 001-1.5V3a2 2 0 014 0v.1a1.7 1.7 0 001 1.5 1.7 1.7 0 001.9-.3l.1-.1a2 2 0 012.8 2.8l-.1.1a1.7 1.7 0 00-.3 1.9V9a1.7 1.7 0 001.5 1H21a2 2 0 010 4h-.1a1.7 1.7 0 00-1.5 1z' },
@@ -86,8 +90,6 @@ window.__ModuleLoader__.load({
       'opt.weight.medium': 'Medium',
       'opt.weight.bold': 'Bold',
       'opt.color.default': 'DSH default',
-      'opt.color.accent': 'Accent',
-      'opt.color.muted': 'Muted',
       'opt.color.custom': 'Custom color',
       'opt.tracking.default': 'Default',
       'opt.tracking.narrow': 'Narrow',
@@ -174,8 +176,6 @@ window.__ModuleLoader__.load({
       'opt.weight.medium': 'Средняя',
       'opt.weight.bold': 'Жирная',
       'opt.color.default': 'Как в DSH',
-      'opt.color.accent': 'Акцент',
-      'opt.color.muted': 'Приглушённый',
       'opt.color.custom': 'Свой цвет',
       'opt.tracking.default': 'Обычный',
       'opt.tracking.narrow': 'Узкий',
@@ -294,7 +294,9 @@ window.__ModuleLoader__.load({
       const indent = Number(style.indent)
       if (!Number.isFinite(indent) || indent < 0 || indent > 20) style.indent = DEFAULTS.indent
       if (!/^#[0-9a-f]{6}$/i.test(String(style.colorCustom))) style.colorCustom = DEFAULTS.colorCustom
-      if (style.color !== 'none' && style.color !== 'accent' && style.color !== 'muted' && !/^#[0-9a-f]{6}$/i.test(String(style.color))) {
+      if (style.color === 'accent') style.color = '#4dabf7'
+      else if (style.color === 'muted') style.color = '#ced4da'
+      if (style.color !== 'none' && !/^#[0-9a-f]{6}$/i.test(String(style.color))) {
         style.color = 'none'
       }
       const family = typeof style.font === 'string' ? style.font.slice(FAMILY_PREFIX.length).trim() : ''
@@ -763,6 +765,9 @@ window.__ModuleLoader__.load({
       .bnv-chip{padding:4px 10px;border:1px solid var(--dsw-alias-border-l1);border-radius:999px;background:transparent;color:var(--dsw-alias-label-primary);font:inherit;font-size:12px;cursor:pointer}
       .bnv-chip:hover{border-color:var(--dsw-alias-label-secondary)}
       .bnv-chip[aria-pressed="true"]{border-color:var(--dsw-alias-brand-primary);background:color-mix(in srgb,var(--dsw-alias-brand-primary) 18%,transparent);color:var(--dsw-alias-label-primary);font-weight:500}
+      .bnv-swatch{flex:none;width:22px;height:22px;padding:0;border:1px solid var(--dsw-alias-border-l1);border-radius:50%;cursor:pointer}
+      .bnv-swatch:hover{transform:scale(1.08)}
+      .bnv-swatch[aria-pressed="true"]{outline:2px solid var(--dsw-alias-brand-primary);outline-offset:1px}
       .bnv-color{width:32px;height:24px;padding:0;border:1px solid var(--dsw-alias-border-l1);border-radius:8px;background:transparent;cursor:pointer}
       .bnv-color[data-active="true"]{border-color:var(--dsw-alias-brand-primary)}
       .bnv-select{max-width:240px;padding:5px 8px;border:1px solid var(--dsw-alias-border-l2);border-radius:8px;background:var(--dsw-alias-bg-layer-2);color:var(--dsw-alias-label-primary);font:inherit;font-size:12px;cursor:pointer}
@@ -1046,6 +1051,16 @@ window.__ModuleLoader__.load({
                   'aria-pressed': styleValue[group.key] === value ? 'true' : 'false',
                   onClick: () => onSet(group.key, value),
                 }, group.literal === true ? label : t(label))),
+                ...(group.key === 'color' ? PALETTE.map(color => h('button', {
+                  key: color,
+                  type: 'button',
+                  className: 'bnv-swatch',
+                  style: { background: color },
+                  title: color,
+                  'aria-label': color,
+                  'aria-pressed': String(styleValue.color).toLowerCase() === color ? 'true' : 'false',
+                  onClick: () => onSet('color', color),
+                })) : []),
                 group.key === 'color' ? h('input', {
                   key: 'color-custom',
                   type: 'color',
@@ -1113,6 +1128,16 @@ window.__ModuleLoader__.load({
               'aria-pressed': snapshot.sidebarColor === '' ? 'true' : 'false',
               onClick: () => saveSidebar({ color: '', transparency: '0' }),
             }, t('general.sidebar.default')),
+            ...PALETTE.map(color => h('button', {
+              key: color,
+              type: 'button',
+              className: 'bnv-swatch',
+              style: { background: color },
+              title: color,
+              'aria-label': color,
+              'aria-pressed': snapshot.sidebarColor === color ? 'true' : 'false',
+              onClick: () => setSidebarColor(color),
+            })),
             h('input', {
               type: 'color',
               className: 'bnv-color',
@@ -1269,6 +1294,16 @@ window.__ModuleLoader__.load({
         h('div', { className: 'bnv-icon-block' },
           h('span', { className: 'bnv-group-label' }, t('icon.color.label')),
           h('div', { className: 'bnv-icon-grid' },
+            ...PALETTE.map(color => h('button', {
+              key: color,
+              type: 'button',
+              className: 'bnv-swatch',
+              style: { background: color },
+              title: color,
+              'aria-label': color,
+              'aria-pressed': itemColor === color ? 'true' : 'false',
+              onClick: () => setItemColor(dialog.scope, dialog.targetId, color),
+            })),
             h('input', {
               type: 'color',
               className: 'bnv-color',
