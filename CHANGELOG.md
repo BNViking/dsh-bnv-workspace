@@ -2,6 +2,14 @@
 
 Формат — [Keep a Changelog](https://keepachangelog.com/ru/1.0.0/), версии — [Semantic Versioning](https://semver.org/lang/ru/).
 
+## [1.7.3] — 2026-12-12
+
+### Изменено
+
+- Убраны варианты цвета «Акцент» и «Приглушённый». Вместо них — **10 готовых цветов** одним кликом: красный, оранжевый, жёлтый, зелёный, бирюзовый, синий, фиолетовый, розовый, светло-серый, белый.
+- Палитра доступна везде, где выбирается цвет: чаты, проекты, выбранный чат, иконка строки в «Настроить вид…», фон бокового меню. «Как в DSH» и свой цвет сохранены.
+- Старые сохранённые «Акцент»/«Приглушённый» переносятся в синий/светло-серый.
+
 ## [1.7.2] — 2026-12-09
 
 ### Исправлено
@@ -213,6 +221,7 @@
 
 ### English summary
 
+- **1.7.3** — replaced the “Accent”/“Muted” color choices with **10 one-click preset swatches** (red, orange, yellow, green, teal, blue, violet, pink, light gray, white), available in every color setting; “DSH default” and the custom color input remain. Legacy accent/muted values migrate to blue/light gray.
 - **1.7.2** — fixed malformed emoji: HTML entities (`&zwj;`, `&hearts;`, `&diams;`, `&harr;`, `&copy;`, `&reg;`, `&trade;`, …) were kept literally; all 1639 icons are rebuilt with proper ZWJ sequences.
 - **1.7.1** — the emoji picker now contains all **1639 emoji** from the snipp.ru table, grouped into 11 localized sections (Smileys, Emotions, People, Animals, Nature, Food & drink, Travel & places, Activities & events, Objects, Symbols, Flags).
 - **1.7.0** — added an **emoji** icon picker (40 emoji) for chats and projects in “Customize view…”, and fixed the chat leading icon color: the shipped schedule mark and the plugin’s own icons now follow the title color.
