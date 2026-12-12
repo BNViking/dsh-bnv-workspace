@@ -19,6 +19,29 @@ window.__ModuleLoader__.load({
     const DEFAULTS = Object.freeze({
       case: 'none', font: 'none', weight: 'none', color: 'none', colorCustom: '#c7c9d1', size: '100', tracking: 'none', indent: '8',
     })
+    const THEMES_KEY = 'dsh.bnv-workspace.themes.v1'
+    const STYLE_FIELDS = ['case', 'font', 'weight', 'color', 'colorCustom', 'size', 'tracking', 'indent']
+    const BUILTIN_THEMES = [
+      {
+        id: 'builtin-light', name: { en: 'Light', ru: 'Светлая' }, textColor: '#1f2937',
+        sidebarColor: '#f5f5f5', sidebarTransparency: '0', mainColor: '#1f2937',
+        chatStyle: null, topbar: 'compact', rowGap: '2',
+      },
+      {
+        id: 'builtin-dark', name: { en: 'Dark', ru: 'Тёмная' }, textColor: '#e5e7eb',
+        sidebarColor: '#000000', sidebarTransparency: '0', mainColor: '#e5e7eb',
+        chatStyle: null, topbar: 'compact', rowGap: '2',
+      },
+      {
+        id: 'builtin-bnv', name: { en: 'bnv', ru: 'bnv' }, textColor: '#e5e7eb',
+        sidebarColor: '', sidebarTransparency: '0', mainColor: '',
+        chatStyle: null, topbar: 'compact', rowGap: '2',
+      },
+    ].map(theme => ({
+      ...theme,
+      chat: { ...DEFAULTS, color: theme.textColor, colorCustom: theme.textColor },
+      project: { ...DEFAULTS, color: theme.textColor, colorCustom: theme.textColor },
+    }))
     const SIZE_OPTIONS = [60, 70, 80, 90, 100, 110, 120, 130].map(value => [String(value), `${value}%`])
     const FAMILY_PREFIX = 'family:'
     const FONT_FALLBACK = [
@@ -44,9 +67,8 @@ window.__ModuleLoader__.load({
       { key: 'chat', label: 'settings.tab.chats', icon: 'M21 12a8 8 0 01-11.6 7.1L4 21l1.9-5.4A8 8 0 1121 12z' },
     ]
     const EN = {
-      'settings.label': 'BNV WorkSpace',
+      'settings.label': 'WorkSpace',
       'settings.title': 'BNV WorkSpace',
-      'settings.intro': 'Shared settings: they apply to every chat and every project in the sidebar.',
       'settings.tab.projects': 'Projects',
       'settings.tab.chats': 'Chats',
       'settings.tab.general': 'General',
@@ -57,6 +79,31 @@ window.__ModuleLoader__.load({
       'settings.reset.chats': 'Reset chat display settings',
       'settings.err.storage': 'Could not save the settings in the browser.',
       'general.topbar.label': 'Top menu',
+      'general.themes.label': 'Themes',
+      'general.themes.placeholder': 'Theme name',
+      'general.themes.save': 'Save current',
+      'general.themes.saved': 'Theme saved',
+      'general.themes.nameRequired': 'Enter a theme name',
+      'general.themes.import': 'Import theme',
+      'general.themes.export': 'Export',
+      'general.themes.currentName': 'Current theme',
+      'general.themes.imported': 'Theme imported',
+      'general.themes.importedName': 'Imported theme',
+      'general.themes.custom': 'Current settings',
+      'general.themes.builtinGroup': 'Built-in',
+      'general.themes.savedGroup': 'Saved',
+      'general.themes.deleteCurrent': 'Delete current theme',
+      'general.themes.deleted': 'Theme deleted',
+      'general.themes.cancel': 'Cancel',
+      'general.themes.replace': 'Replace',
+      'general.themes.replaceQuestion': 'A theme named "{name}" already exists. Replace it?',
+      'general.themes.deleteQuestion': 'Delete theme "{name}"?',
+      'general.themes.err.parse': 'Could not read the file',
+      'general.themes.err.kind': 'This is not a BNV WorkSpace theme',
+      'general.themes.err.version': 'Unsupported theme version',
+      'general.themes.err.shape': 'Invalid theme structure',
+      'general.themes.err.size': 'File is too large',
+      'general.themes.err.limit': 'Theme limit reached',
       'general.topbar.default': 'Default',
       'general.topbar.compact': 'Compact',
       'general.topbar.hint': 'Compact puts New session and the panel section icons in one row next to the logo; Projects follows below.',
@@ -67,6 +114,7 @@ window.__ModuleLoader__.load({
       'general.sidebar.label': 'Sidebar background',
       'general.sidebar.default': 'DSH default',
       'general.sidebar.opacity': 'Background opacity',
+      'general.maincolor.label': 'Main color',
       'workspace.renamed': 'Projects',
       'reset.title.projects': 'Reset project display settings?',
       'reset.title.chats': 'Reset chat display settings?',
@@ -130,9 +178,8 @@ window.__ModuleLoader__.load({
       'delete.failed': 'The deletion could not be completed.',
     }
     const RU = {
-      'settings.label': 'BNV WorkSpace',
+      'settings.label': 'WorkSpace',
       'settings.title': 'BNV WorkSpace',
-      'settings.intro': 'Общие настройки: применяются ко всем чатам и ко всем проектам в боковой панели.',
       'settings.tab.projects': 'Проекты',
       'settings.tab.chats': 'Чаты',
       'settings.tab.general': 'Общие',
@@ -143,6 +190,31 @@ window.__ModuleLoader__.load({
       'settings.reset.chats': 'Сбросить настройки отображения чатов',
       'settings.err.storage': 'Не удалось сохранить настройки в браузере.',
       'general.topbar.label': 'Верхнее меню',
+      'general.themes.label': 'Темы',
+      'general.themes.placeholder': 'Название темы',
+      'general.themes.save': 'Сохранить текущую',
+      'general.themes.saved': 'Тема сохранена',
+      'general.themes.nameRequired': 'Введите название темы',
+      'general.themes.import': 'Импорт темы',
+      'general.themes.export': 'Экспорт',
+      'general.themes.currentName': 'Текущая тема',
+      'general.themes.imported': 'Тема импортирована',
+      'general.themes.importedName': 'Импортированная тема',
+      'general.themes.custom': 'Текущие настройки',
+      'general.themes.builtinGroup': 'Встроенные',
+      'general.themes.savedGroup': 'Сохранённые',
+      'general.themes.deleteCurrent': 'Удалить текущую тему',
+      'general.themes.deleted': 'Тема удалена',
+      'general.themes.cancel': 'Отмена',
+      'general.themes.replace': 'Заменить',
+      'general.themes.replaceQuestion': 'Тема с именем «{name}» уже есть. Заменить?',
+      'general.themes.deleteQuestion': 'Удалить тему «{name}»?',
+      'general.themes.err.parse': 'Не удалось прочитать файл',
+      'general.themes.err.kind': 'Это не тема BNV WorkSpace',
+      'general.themes.err.version': 'Неподдерживаемая версия темы',
+      'general.themes.err.shape': 'Некорректная структура темы',
+      'general.themes.err.size': 'Файл слишком большой',
+      'general.themes.err.limit': 'Достигнут лимит тем',
       'general.topbar.default': 'Обычное',
       'general.topbar.compact': 'Компактное',
       'general.topbar.hint': 'Компактное: «Новая сессия» и иконки разделов панели стоят одной строкой рядом с логотипом, ниже идут проекты.',
@@ -153,6 +225,7 @@ window.__ModuleLoader__.load({
       'general.sidebar.label': 'Фон бокового меню',
       'general.sidebar.default': 'Как в DSH',
       'general.sidebar.opacity': 'Прозрачность фона',
+      'general.maincolor.label': 'Основной цвет',
       'workspace.renamed': 'Проекты',
       'reset.title.projects': 'Сбросить настройки отображения проектов?',
       'reset.title.chats': 'Сбросить настройки отображения чатов?',
@@ -307,6 +380,77 @@ window.__ModuleLoader__.load({
       return style
     }
 
+    function pickStyle(value) {
+      const source = value !== null && typeof value === 'object' ? value : {}
+      const picked = {}
+      for (const key of STYLE_FIELDS) {
+        if (Object.prototype.hasOwnProperty.call(source, key)) picked[key] = source[key]
+      }
+      return normalizeStyle(picked)
+    }
+
+    function normalizeTheme(value) {
+      if (value === null || typeof value !== 'object') return null
+      const name = typeof value.name === 'string'
+        ? value.name.replace(/[\u0000-\u001f\u007f]/g, '').trim().slice(0, 40)
+        : ''
+      if (name.length === 0) return null
+      const sidebarColor = /^#[0-9a-f]{6}$/i.test(String(value.sidebarColor)) ? String(value.sidebarColor) : ''
+      const mainColor = /^#[0-9a-f]{6}$/i.test(String(value.mainColor)) ? String(value.mainColor) : ''
+      const transparency = Number(value.sidebarTransparency)
+      const chatStyle = value.chatStyle !== null && typeof value.chatStyle === 'object'
+        && !Array.isArray(value.chatStyle)
+        ? normalizeStyle(value.chatStyle)
+        : null
+      const rowGap = Number(value.rowGap)
+      return {
+        id: typeof value.id === 'string' && value.id.length > 0
+          ? value.id
+          : `theme-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 7)}`,
+        name,
+        createdAt: Number.isFinite(Number(value.createdAt)) ? Number(value.createdAt) : Date.now(),
+        chat: pickStyle(value.chat),
+        project: pickStyle(value.project),
+        chatStyle,
+        topbar: value.topbar === 'default' ? 'default' : 'compact',
+        rowGap: Number.isInteger(rowGap) && rowGap >= -16 && rowGap <= 16 ? String(rowGap) : '2',
+        sidebarColor,
+        mainColor,
+        sidebarTransparency: Number.isInteger(transparency) && transparency >= 0 && transparency <= 100
+          ? String(transparency)
+          : '0',
+      }
+    }
+
+    function loadThemes() {
+      const saved = loadJson(THEMES_KEY)
+      if (saved === null || saved.version !== 1 || !Array.isArray(saved.themes)) {
+        return { version: 1, themes: [], presets: {} }
+      }
+      const themes = saved.themes.slice(0, 30).map(normalizeTheme).filter(theme => theme !== null)
+      const rawLight = saved?.presets?.light
+      const light = rawLight !== null && typeof rawLight === 'object'
+        ? normalizeTheme({ ...rawLight, name: 'light' })
+        : null
+      const rawDark = saved?.presets?.dark
+      const dark = rawDark !== null && typeof rawDark === 'object'
+        ? normalizeTheme({ ...rawDark, name: 'dark' })
+        : null
+      const rawBnv = saved?.presets?.bnv
+      const bnv = rawBnv !== null && typeof rawBnv === 'object'
+        ? normalizeTheme({ ...rawBnv, name: 'bnv' })
+        : null
+      return {
+        version: 1,
+        themes,
+        presets: {
+          ...(light === null ? {} : { light }),
+          ...(dark === null ? {} : { dark }),
+          ...(bnv === null ? {} : { bnv }),
+        },
+      }
+    }
+
     function loadStyles() {
       const saved = loadJson(STYLE_KEY)
       return {
@@ -361,13 +505,19 @@ window.__ModuleLoader__.load({
       return {
         color: /^#[0-9a-f]{6}$/i.test(String(saved?.sidebarColor)) ? String(saved.sidebarColor) : '',
         transparency: String(initial),
+        mainColor: /^#[0-9a-f]{6}$/i.test(String(saved?.mainColor)) ? String(saved.mainColor) : '',
       }
     }
 
     const initialStyles = loadStyles()
     const initialSidebar = loadSidebar()
+    const initialThemes = loadThemes()
     const store = {
       styles: initialStyles,
+      themes: initialThemes.themes,
+      lightPreset: initialThemes.presets.light ?? null,
+      darkPreset: initialThemes.presets.dark ?? null,
+      bnvPreset: initialThemes.presets.bnv ?? null,
       icons: loadIcons(),
       itemColors: loadItemColors(),
       chatStyle: loadChatStyle(),
@@ -375,9 +525,81 @@ window.__ModuleLoader__.load({
       rowGap: loadRowGap(),
       sidebarColor: initialSidebar.color,
       sidebarTransparency: initialSidebar.transparency,
+      mainColor: initialSidebar.mainColor,
       dialog: null,
       notice: null,
     }
+    function makePreset(name, background, foreground) {
+      return normalizeTheme({
+        name,
+        chat: { ...normalizeStyle(store.styles.chat), color: foreground, colorCustom: foreground },
+        project: { ...normalizeStyle(store.styles.project), color: foreground, colorCustom: foreground },
+        chatStyle: store.chatStyle === null ? null : normalizeStyle(store.chatStyle),
+        topbar: store.topbar,
+        rowGap: store.rowGap,
+        sidebarColor: background,
+        sidebarTransparency: '0',
+        mainColor: foreground,
+      })
+    }
+    function makeCurrentPreset(name) {
+      return normalizeTheme({
+        name,
+        chat: normalizeStyle(store.styles.chat),
+        project: normalizeStyle(store.styles.project),
+        chatStyle: store.chatStyle === null ? null : normalizeStyle(store.chatStyle),
+        topbar: store.topbar,
+        rowGap: store.rowGap,
+        sidebarColor: store.sidebarColor,
+        sidebarTransparency: store.sidebarTransparency,
+        mainColor: store.mainColor,
+      })
+    }
+    function persistPresets(presets) {
+      const saved = loadJson(THEMES_KEY)
+      const next = {
+        version: 1,
+        themes: Array.isArray(saved?.themes) ? saved.themes : [],
+        presets,
+        presetsVersion: 5,
+      }
+      if (!persist(THEMES_KEY, next)) return false
+      if (presets.light !== undefined) store.lightPreset = presets.light
+      if (presets.dark !== undefined) store.darkPreset = presets.dark
+      if (presets.bnv !== undefined) store.bnvPreset = presets.bnv
+      return true
+    }
+    function seedThemePresets() {
+      const saved = loadJson(THEMES_KEY)
+      const presets = { ...(saved?.presets ?? {}) }
+      const needLight = store.lightPreset === null || (saved?.presetsVersion ?? 0) < 4
+      const needDark = store.darkPreset === null
+      const needBnv = store.bnvPreset === null
+      if (!needLight && !needDark && !needBnv) return
+      if (needLight) {
+        const light = makePreset('light', '#f5f5f5', '#1f2937')
+        if (light !== null) presets.light = light
+      }
+      if (needDark) {
+        const dark = makePreset('dark', '#000000', '#e5e7eb')
+        if (dark !== null) presets.dark = dark
+      }
+      if (needBnv) {
+        const bnv = makeCurrentPreset('bnv')
+        if (bnv !== null) presets.bnv = bnv
+      }
+      const chatStyle = store.chatStyle === null ? null : normalizeStyle(store.chatStyle)
+      for (const name of ['light', 'dark', 'bnv']) {
+        if (presets[name] === undefined) continue
+        const patch = {}
+        if (presets[name].chatStyle === undefined) patch.chatStyle = chatStyle
+        if (presets[name].topbar === undefined) patch.topbar = store.topbar
+        if (presets[name].rowGap === undefined) patch.rowGap = store.rowGap
+        if (Object.keys(patch).length > 0) presets[name] = { ...presets[name], ...patch }
+      }
+      persistPresets(presets)
+    }
+    seedThemePresets()
     const listeners = new Set()
 
     function update(patch) {
@@ -410,6 +632,187 @@ window.__ModuleLoader__.load({
         return
       }
       update({ styles: next })
+    }
+
+    function saveThemes(themes) {
+      if (themes.length > 30) {
+        update({ notice: { id: Date.now(), text: t('general.themes.err.limit') } })
+        return false
+      }
+      const next = {
+        version: 1,
+        themes: themes.slice(0, 30),
+        presets: {
+          ...(store.lightPreset === null ? {} : { light: store.lightPreset }),
+          ...(store.darkPreset === null ? {} : { dark: store.darkPreset }),
+          ...(store.bnvPreset === null ? {} : { bnv: store.bnvPreset }),
+        },
+        presetsVersion: 5,
+      }
+      if (!persist(THEMES_KEY, next)) {
+        update({ notice: { id: Date.now(), text: t('settings.err.storage') } })
+        return false
+      }
+      update({ themes: next.themes })
+      return true
+    }
+
+    function captureTheme(name) {
+      return {
+        id: `theme-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 7)}`,
+        name: String(name).replace(/[\u0000-\u001f\u007f]/g, '').trim().slice(0, 40),
+        createdAt: Date.now(),
+        chat: normalizeStyle(store.styles.chat),
+        project: normalizeStyle(store.styles.project),
+        chatStyle: store.chatStyle === null ? null : normalizeStyle(store.chatStyle),
+        topbar: store.topbar,
+        rowGap: store.rowGap,
+        sidebarColor: store.sidebarColor,
+        sidebarTransparency: store.sidebarTransparency,
+        mainColor: store.mainColor,
+      }
+    }
+
+    function styleEquals(a, b) {
+      return STYLE_FIELDS.every(key => String(a[key]) === String(b[key]))
+    }
+
+    function builtinThemes() {
+      return BUILTIN_THEMES.map(theme => {
+        const preset = theme.id === 'builtin-light'
+          ? store.lightPreset
+          : theme.id === 'builtin-dark'
+            ? store.darkPreset
+            : theme.id === 'builtin-bnv' ? store.bnvPreset : null
+        return preset !== null
+          ? { ...theme, ...preset, id: theme.id, name: theme.name, full: true }
+          : theme
+      })
+    }
+
+    function themeMatches(theme) {
+      const backgroundMatches = String(store.sidebarColor).toLowerCase() === String(theme.sidebarColor ?? '').toLowerCase()
+        && String(store.sidebarTransparency) === String(theme.sidebarTransparency ?? '0')
+        && String(store.mainColor).toLowerCase() === String(theme.mainColor ?? '').toLowerCase()
+        && store.topbar === (theme.topbar === 'default' ? 'default' : 'compact')
+        && String(store.rowGap) === String(theme.rowGap ?? '2')
+      const chatStyleMatches = theme.chatStyle === null
+        ? store.chatStyle === null
+        : store.chatStyle !== null && styleEquals(theme.chatStyle, store.chatStyle)
+      if (theme.full === true) {
+        return backgroundMatches
+          && chatStyleMatches
+          && styleEquals(theme.chat, store.styles.chat)
+          && styleEquals(theme.project, store.styles.project)
+      }
+      if (theme.id.startsWith('builtin-')) {
+        const color = String(theme.chat.color).toLowerCase()
+        return backgroundMatches
+          && String(store.styles.chat.color).toLowerCase() === color
+          && String(store.styles.project.color).toLowerCase() === color
+      }
+      return backgroundMatches
+        && chatStyleMatches
+        && styleEquals(theme.chat, store.styles.chat)
+        && styleEquals(theme.project, store.styles.project)
+    }
+
+    function applyTheme(theme) {
+      if (theme.full === true) {
+        saveStyles({ chat: pickStyle(theme.chat), project: pickStyle(theme.project) })
+      } else if (theme.id.startsWith('builtin-')) {
+        const color = theme.chat.color
+        saveStyles({
+          chat: { ...normalizeStyle(store.styles.chat), color, colorCustom: color },
+          project: { ...normalizeStyle(store.styles.project), color, colorCustom: color },
+        })
+      } else {
+        saveStyles({ chat: pickStyle(theme.chat), project: pickStyle(theme.project) })
+      }
+      saveTopbar(theme.topbar === 'default' ? 'default' : 'compact')
+      saveRowGap(theme.rowGap ?? '2')
+      saveSidebar({ color: theme.sidebarColor, transparency: theme.sidebarTransparency })
+      saveMainColor(theme.mainColor ?? '')
+      if (theme.full === true || !theme.id.startsWith('builtin-')) {
+        saveChatStyle(theme.chatStyle === null ? null : normalizeStyle(theme.chatStyle))
+      }
+    }
+
+    function effectiveTheme(theme) {
+      if (theme.full === true || !theme.id.startsWith('builtin-')) return theme
+      const color = theme.chat.color
+      return {
+        ...theme,
+        topbar: store.topbar,
+        rowGap: store.rowGap,
+        chat: { ...normalizeStyle(store.styles.chat), color, colorCustom: color },
+        project: { ...normalizeStyle(store.styles.project), color, colorCustom: color },
+      }
+    }
+
+    function themeDisplayName(theme) {
+      if (typeof theme.name === 'string') return theme.name
+      const language = currentLanguage()
+      return theme.name?.[language] ?? theme.name?.en ?? 'Theme'
+    }
+
+    function serializeTheme(theme) {
+      return JSON.stringify({
+        kind: 'bnv-workspace-theme',
+        version: 1,
+        name: themeDisplayName(theme),
+        chat: pickStyle(theme.chat),
+        project: pickStyle(theme.project),
+        chatStyle: theme.chatStyle === null ? null : pickStyle(theme.chatStyle),
+        topbar: theme.topbar === 'default' ? 'default' : 'compact',
+        rowGap: String(theme.rowGap ?? '2'),
+        sidebarColor: theme.sidebarColor ?? '',
+        sidebarTransparency: String(theme.sidebarTransparency ?? '0'),
+        mainColor: theme.mainColor ?? '',
+      }, null, 2)
+    }
+
+    function parseThemeText(text) {
+      let value
+      try {
+        value = JSON.parse(text)
+      } catch {
+        return { ok: false, code: 'parse' }
+      }
+      if (value === null || typeof value !== 'object') return { ok: false, code: 'shape' }
+      if (value.kind !== 'bnv-workspace-theme') return { ok: false, code: 'kind' }
+      if (value.version !== 1) return { ok: false, code: 'version' }
+      if (value.chat === null || typeof value.chat !== 'object' || Array.isArray(value.chat)
+        || value.project === null || typeof value.project !== 'object' || Array.isArray(value.project)) {
+        return { ok: false, code: 'shape' }
+      }
+      const name = typeof value.name === 'string' ? value.name : ''
+      const theme = normalizeTheme({
+        name: name.trim().length > 0 ? name : t('general.themes.importedName'),
+        chat: value.chat,
+        project: value.project,
+        chatStyle: value.chatStyle,
+        topbar: value.topbar,
+        rowGap: value.rowGap,
+        sidebarColor: value.sidebarColor,
+        sidebarTransparency: value.sidebarTransparency,
+        mainColor: value.mainColor,
+      })
+      return theme === null ? { ok: false, code: 'shape' } : { ok: true, theme }
+    }
+
+    function downloadTheme(theme) {
+      const source = effectiveTheme(theme)
+      const blob = new Blob([serializeTheme(source)], { type: 'application/json' })
+      const url = URL.createObjectURL(blob)
+      const link = document.createElement('a')
+      const slug = themeDisplayName(source).toLowerCase().replace(/[^a-z0-9а-яё]+/gi, '-').replace(/^-|-$/g, '') || 'theme'
+      link.href = url
+      link.download = `bnv-${slug}.json`
+      document.body.appendChild(link)
+      link.click()
+      link.remove()
+      setTimeout(() => URL.revokeObjectURL(url), 1000)
     }
 
     function saveIcons(next) {
@@ -462,6 +865,7 @@ window.__ModuleLoader__.load({
         rowGap: store.rowGap,
         sidebarColor: store.sidebarColor,
         sidebarTransparency: store.sidebarTransparency,
+        mainColor: store.mainColor,
         ...patch,
       }
       if (!persist(TOPBAR_KEY, value)) {
@@ -484,6 +888,10 @@ window.__ModuleLoader__.load({
         sidebarColor: patch.color ?? store.sidebarColor,
         sidebarTransparency: patch.transparency ?? store.sidebarTransparency,
       })
+    }
+
+    function saveMainColor(value) {
+      saveGeneral({ mainColor: value })
     }
 
     function panelEntries() {
@@ -713,6 +1121,13 @@ window.__ModuleLoader__.load({
       return `div:has(> div > [data-sidebar-scrollport]){background-color:${value} !important}`
     }
 
+    function sidebarTextCss(color) {
+      if (!/^#[0-9a-f]{6}$/i.test(String(color))) return ''
+      const root = 'div:has(> div > [data-sidebar-scrollport])'
+      return `${root}{--dsw-alias-label-primary:${color};`
+        + `--dsw-alias-label-secondary:${color};--dsw-alias-label-tertiary:${color}}`
+    }
+
     function themeSidebarColor() {
       if (typeof document === 'undefined') return '#1e1e1e'
       const raw = getComputedStyle(document.documentElement)
@@ -768,6 +1183,15 @@ window.__ModuleLoader__.load({
       .bnv-swatch{flex:none;width:22px;height:22px;padding:0;border:1px solid var(--dsw-alias-border-l1);border-radius:50%;cursor:pointer}
       .bnv-swatch:hover{transform:scale(1.08)}
       .bnv-swatch[aria-pressed="true"]{outline:2px solid var(--dsw-alias-brand-primary);outline-offset:1px}
+      .bnv-themes{display:flex;flex-direction:column;gap:8px;padding-bottom:8px;border-bottom:1px solid var(--dsw-alias-border-l1)}
+      .bnv-themes-line{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+      .bnv-themes-controls{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+      .bnv-theme-select{min-width:160px;max-width:260px}
+      .bnv-icon-btn{display:inline-flex;align-items:center;justify-content:center;width:28px;height:28px;padding:0;border:1px solid var(--dsw-alias-border-l1);border-radius:7px;background:transparent;color:var(--dsw-alias-label-secondary);cursor:pointer;flex:none}
+      .bnv-icon-btn:hover:not(:disabled){border-color:var(--dsw-alias-label-secondary);color:var(--dsw-alias-label-primary)}
+      .bnv-icon-btn:disabled{opacity:.4;cursor:default}
+      .bnv-theme-prompt{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+      .bnv-theme-input{flex:1;min-width:160px;max-width:260px;padding:6px 10px;border:1px solid var(--dsw-alias-border-l2);border-radius:8px;background:var(--dsw-alias-bg-layer-2);color:var(--dsw-alias-label-primary);font:inherit;font-size:13px}
       .bnv-color{width:32px;height:24px;padding:0;border:1px solid var(--dsw-alias-border-l1);border-radius:8px;background:transparent;cursor:pointer}
       .bnv-color[data-active="true"]{border-color:var(--dsw-alias-brand-primary)}
       .bnv-select{max-width:240px;padding:5px 8px;border:1px solid var(--dsw-alias-border-l2);border-radius:8px;background:var(--dsw-alias-bg-layer-2);color:var(--dsw-alias-label-primary);font:inherit;font-size:12px;cursor:pointer}
@@ -794,7 +1218,6 @@ window.__ModuleLoader__.load({
       .bnv-emoji-choice[aria-pressed="true"]{background:color-mix(in srgb,var(--dsw-alias-brand-primary) 18%,transparent)}
       .bnv-settings{display:flex;flex-direction:column;gap:16px;max-width:720px;color:var(--dsw-alias-label-primary)}
       .bnv-settings-title{margin:0;font-size:16px;line-height:24px;font-weight:500;color:var(--dsw-alias-label-primary)}
-      .bnv-settings-intro{margin:0;font-size:14px;line-height:22px;color:var(--dsw-alias-label-secondary)}
       .bnv-tabs{display:flex;align-items:stretch;gap:24px;padding:0 2px;border-bottom:1px solid var(--dsw-alias-border-l1);flex-shrink:0}
       .bnv-tab{position:relative;display:inline-flex;align-items:center;gap:7px;height:38px;padding:0 4px;border:0;background:transparent;font:inherit;font-size:14px;line-height:38px;white-space:nowrap;flex-shrink:0;color:var(--dsw-alias-label-secondary);cursor:pointer;transition:color 120ms ease}
       .bnv-tab:hover{color:var(--dsw-alias-label-primary)}
@@ -822,6 +1245,9 @@ window.__ModuleLoader__.load({
     }
 
     const Trash = () => strokeGlyph('M3 6h18M8 6V4h8v2M5 6l1 15h12l1-15M10 11v6M14 11v6')
+    const ThemeUpload = () => strokeGlyph('M12 21V9M7 14l5-5 5 5M5 3h14')
+    const ThemeDownload = () => strokeGlyph('M12 3v12M7 10l5 5 5-5M5 21h14')
+    const ThemeSave = () => strokeGlyph('M5 3h11l3 3v15H5zM8 3v6h8V3M8 21v-7h8v7')
     const Gear = () => strokeGlyph(GEAR)
 
     function useEscape(handler) {
@@ -977,6 +1403,12 @@ window.__ModuleLoader__.load({
       const snapshot = useSnapshot()
       const [tab, setTab] = React.useState('general')
       const [confirming, setConfirming] = React.useState(false)
+      const [themeName, setThemeName] = React.useState('')
+      const [themeError, setThemeError] = React.useState(null)
+      const [themePrompt, setThemePrompt] = React.useState(false)
+      const [themeConflict, setThemeConflict] = React.useState(null)
+      const [themeDelete, setThemeDelete] = React.useState(false)
+      const themeFileRef = React.useRef(null)
       const [fonts, setFonts] = React.useState(FONT_FALLBACK)
       React.useEffect(() => {
         let alive = true
@@ -1105,7 +1537,215 @@ window.__ModuleLoader__.load({
           onChange: (event) => onInput(event.target.value),
         }),
         h('span', { className: 'bnv-slider-value' }, `${value}${suffix}`))
+      const savedMatch = snapshot.themes.find(theme => themeMatches(theme))
+      const builtinMatch = builtinThemes().find(theme => themeMatches(theme))
+      const selectedThemeId = savedMatch?.id ?? builtinMatch?.id ?? 'custom'
+      const closeThemePrompt = () => {
+        setThemePrompt(false)
+        setThemeConflict(null)
+        setThemeError(null)
+      }
+      const openThemePrompt = () => {
+        setThemePrompt(true)
+        setThemeConflict(null)
+        setThemeError(null)
+        setThemeDelete(false)
+        const builtinName = builtinMatch === undefined
+          ? ''
+          : currentLanguage() === 'ru' ? builtinMatch.name.ru : builtinMatch.name.en
+        setThemeName(savedMatch?.name ?? builtinName)
+      }
+      const saveCurrentTheme = () => {
+        const name = themeName.trim()
+        if (name.length === 0) {
+          setThemeError(t('general.themes.nameRequired'))
+          return
+        }
+        const builtin = BUILTIN_THEMES.find(theme => [theme.name.en, theme.name.ru]
+          .some(label => label.toLowerCase() === name.toLowerCase()))
+        if (builtin !== undefined) {
+          const key = builtin.id === 'builtin-light'
+            ? 'light'
+            : builtin.id === 'builtin-dark' ? 'dark' : 'bnv'
+          const preset = key === 'bnv'
+            ? makeCurrentPreset('bnv')
+            : makePreset(key, builtin.sidebarColor, builtin.mainColor)
+          if (preset === null) {
+            setThemeError(t('general.themes.err.shape'))
+            return
+          }
+          const presets = {
+            ...(store.lightPreset === null ? {} : { light: store.lightPreset }),
+            ...(store.darkPreset === null ? {} : { dark: store.darkPreset }),
+            ...(store.bnvPreset === null ? {} : { bnv: store.bnvPreset }),
+            [key]: preset,
+          }
+          if (!persistPresets(presets)) return
+          closeThemePrompt()
+          setThemeName('')
+          update({ notice: { id: Date.now(), text: t('general.themes.saved') } })
+          return
+        }
+        const existing = snapshot.themes.find(theme => theme.name.toLowerCase() === name.toLowerCase())
+        if (existing !== undefined) {
+          setThemeConflict(existing)
+          return
+        }
+        if (snapshot.themes.length >= 30) {
+          setThemeError(t('general.themes.err.limit'))
+          return
+        }
+        const theme = captureTheme(name)
+        if (theme.name.length === 0) {
+          setThemeError(t('general.themes.nameRequired'))
+          return
+        }
+        if (!saveThemes([...snapshot.themes, theme])) return
+        closeThemePrompt()
+        setThemeName('')
+        update({ notice: { id: Date.now(), text: t('general.themes.saved') } })
+      }
+      const replaceTheme = () => {
+        if (themeConflict === null) return
+        const fresh = captureTheme(themeConflict.name)
+        const next = snapshot.themes.map(theme => theme.id === themeConflict.id
+          ? { ...fresh, id: theme.id, createdAt: theme.createdAt }
+          : theme)
+        if (!saveThemes(next)) return
+        closeThemePrompt()
+        setThemeName('')
+        update({ notice: { id: Date.now(), text: t('general.themes.saved') } })
+      }
+      const deleteCurrentTheme = () => {
+        if (savedMatch === undefined) return
+        if (!saveThemes(snapshot.themes.filter(theme => theme.id !== savedMatch.id))) return
+        setThemeDelete(false)
+        update({ notice: { id: Date.now(), text: t('general.themes.deleted') } })
+      }
+      const exportCurrentTheme = () => {
+        downloadTheme(savedMatch ?? builtinMatch ?? captureTheme(t('general.themes.currentName')))
+      }
+      const selectTheme = (id) => {
+        setThemePrompt(false)
+        setThemeConflict(null)
+        setThemeDelete(false)
+        setThemeError(null)
+        if (id === 'custom') return
+        const theme = builtinThemes().find(item => item.id === id)
+          ?? snapshot.themes.find(item => item.id === id)
+        if (theme !== undefined) applyTheme(theme)
+      }
+      const importTheme = async (file) => {
+        if (file.size > 64 * 1024) {
+          setThemeError(t('general.themes.err.size'))
+          return
+        }
+        if (snapshot.themes.length >= 30) {
+          setThemeError(t('general.themes.err.limit'))
+          return
+        }
+        let text
+        try {
+          text = await file.text()
+        } catch {
+          setThemeError(t('general.themes.err.parse'))
+          return
+        }
+        const parsed = parseThemeText(text)
+        if (!parsed.ok) {
+          setThemeError(t(`general.themes.err.${parsed.code}`))
+          return
+        }
+        if (!saveThemes([...snapshot.themes, parsed.theme])) return
+        setThemeError(null)
+        update({ notice: { id: Date.now(), text: t('general.themes.imported') } })
+      }
       const generalRows = h('div', { className: 'bnv-settings-scope' },
+        h('div', { className: 'bnv-themes' },
+          h('div', { className: 'bnv-themes-line' },
+            h('span', { className: 'bnv-settings-label' }, t('general.themes.label')),
+            h('div', { className: 'bnv-themes-controls' },
+              h('select', {
+                className: 'bnv-select bnv-theme-select',
+                value: selectedThemeId,
+                'aria-label': t('general.themes.label'),
+                onChange: (event) => selectTheme(event.target.value),
+              },
+              h('option', { value: 'custom', disabled: true }, t('general.themes.custom')),
+              h('optgroup', { label: t('general.themes.builtinGroup') },
+                ...builtinThemes().map(theme => h('option', { key: theme.id, value: theme.id },
+                  currentLanguage() === 'ru' ? theme.name.ru : theme.name.en))),
+              snapshot.themes.length === 0 ? null : h('optgroup', { label: t('general.themes.savedGroup') },
+                ...snapshot.themes.map(theme => h('option', { key: theme.id, value: theme.id }, theme.name)))),
+              h('input', {
+                ref: themeFileRef,
+                type: 'file',
+                accept: 'application/json,.json',
+                style: { display: 'none' },
+                onChange: (event) => {
+                  const file = event.target.files?.[0]
+                  event.target.value = ''
+                  if (file) void importTheme(file)
+                },
+              }),
+              h('button', {
+                type: 'button',
+                className: 'bnv-icon-btn',
+                title: t('general.themes.import'),
+                'aria-label': t('general.themes.import'),
+                onClick: () => themeFileRef.current?.click(),
+              }, h(ThemeUpload)),
+              h('button', {
+                type: 'button',
+                className: 'bnv-icon-btn',
+                title: t('general.themes.export'),
+                'aria-label': t('general.themes.export'),
+                onClick: exportCurrentTheme,
+              }, h(ThemeDownload)),
+              h('button', {
+                type: 'button',
+                className: 'bnv-icon-btn',
+                title: t('general.themes.save'),
+                'aria-label': t('general.themes.save'),
+                onClick: openThemePrompt,
+              }, h(ThemeSave)),
+              h('button', {
+                type: 'button',
+                className: 'bnv-icon-btn',
+                title: t('general.themes.deleteCurrent'),
+                'aria-label': t('general.themes.deleteCurrent'),
+                disabled: savedMatch === undefined,
+                onClick: () => { setThemePrompt(false); setThemeConflict(null); setThemeDelete(true) },
+              }, h(Trash)))),
+          themeConflict !== null
+            ? h('div', { className: 'bnv-theme-prompt' },
+              h('span', { className: 'bnv-confirm-text' },
+                t('general.themes.replaceQuestion', { name: themeConflict.name })),
+              h('button', { type: 'button', className: 'bnv-btn bnv-btn-danger', onClick: replaceTheme }, t('general.themes.replace')),
+              h('button', { type: 'button', className: 'bnv-btn', onClick: closeThemePrompt }, t('general.themes.cancel')))
+            : themePrompt
+              ? h('div', { className: 'bnv-theme-prompt' },
+                h('input', {
+                  type: 'text',
+                  className: 'bnv-theme-input',
+                  maxLength: 40,
+                  autoFocus: true,
+                  placeholder: t('general.themes.placeholder'),
+                  value: themeName,
+                  onChange: (event) => { setThemeName(event.target.value); setThemeError(null) },
+                  onKeyDown: (event) => { if (event.key === 'Enter') saveCurrentTheme() },
+                }),
+                h('button', { type: 'button', className: 'bnv-btn', onClick: saveCurrentTheme }, t('general.themes.save')),
+                h('button', { type: 'button', className: 'bnv-btn', onClick: closeThemePrompt }, t('general.themes.cancel')))
+              : null,
+          themeDelete && savedMatch !== undefined
+            ? h('div', { className: 'bnv-theme-prompt' },
+              h('span', { className: 'bnv-confirm-text' },
+                t('general.themes.deleteQuestion', { name: savedMatch?.name ?? '' })),
+              h('button', { type: 'button', className: 'bnv-btn bnv-btn-danger', onClick: deleteCurrentTheme }, t('general.themes.deleteCurrent')),
+              h('button', { type: 'button', className: 'bnv-btn', onClick: () => setThemeDelete(false) }, t('general.themes.cancel')))
+            : null,
+          themeError === null ? null : h('p', { className: 'bnv-error', role: 'alert' }, themeError)),
         h('div', { className: 'bnv-settings-row' },
           h('span', { className: 'bnv-settings-label' }, t('general.topbar.label')),
           h('div', { className: 'bnv-chips' },
@@ -1148,6 +1788,34 @@ window.__ModuleLoader__.load({
               onChange: (event) => setSidebarColor(event.target.value),
             }))),
         h('div', { className: 'bnv-settings-row' },
+          h('span', { className: 'bnv-settings-label' }, t('general.maincolor.label')),
+          h('div', { className: 'bnv-chips' },
+            h('button', {
+              type: 'button',
+              className: 'bnv-chip',
+              'aria-pressed': snapshot.mainColor === '' ? 'true' : 'false',
+              onClick: () => saveMainColor(''),
+            }, t('opt.color.default')),
+            ...PALETTE.map(color => h('button', {
+              key: color,
+              type: 'button',
+              className: 'bnv-swatch',
+              style: { background: color },
+              title: color,
+              'aria-label': color,
+              'aria-pressed': snapshot.mainColor === color ? 'true' : 'false',
+              onClick: () => saveMainColor(color),
+            })),
+            h('input', {
+              type: 'color',
+              className: 'bnv-color',
+              title: t('general.maincolor.label'),
+              'aria-label': t('general.maincolor.label'),
+              'data-active': snapshot.mainColor === '' ? 'false' : 'true',
+              value: snapshot.mainColor || '#c7c9d1',
+              onChange: (event) => saveMainColor(event.target.value),
+            }))),
+        h('div', { className: 'bnv-settings-row' },
           h('span', { className: 'bnv-settings-label' }, t('general.sidebar.opacity')),
           slider(snapshot.sidebarTransparency, 0, 100, value => setSidebarTransparency(value), '%')),
         h('p', { className: 'bnv-settings-hint' }, t('general.topbar.hint')))
@@ -1173,7 +1841,6 @@ window.__ModuleLoader__.load({
           }, t(tab === 'project' ? 'settings.reset.projects' : 'settings.reset.chats')))
       return h('div', { className: 'bnv-settings' },
         h('h2', { className: 'bnv-settings-title' }, t('settings.title')),
-        h('p', { className: 'bnv-settings-intro' }, t('settings.intro')),
         tabs,
         tab === 'general' ? generalRows : h(React.Fragment, null, styleRows, selectedSection),
         reset)
@@ -1213,7 +1880,8 @@ window.__ModuleLoader__.load({
       return h(React.Fragment, null,
         h('style', { key: 'bnv-style' }, CSS + nameCss(snapshot.styles) + projectIconCss(snapshot.icons)
           + itemColorCss(snapshot.itemColors) + chatStyleCss(snapshot.chatStyle, activeChatId)
-          + rowGapCss(snapshot.rowGap) + sidebarCss(snapshot.sidebarColor, snapshot.sidebarTransparency)),
+          + rowGapCss(snapshot.rowGap) + sidebarCss(snapshot.sidebarColor, snapshot.sidebarTransparency)
+          + sidebarTextCss(snapshot.mainColor)),
         dialog === null ? null : h('div', {
           key: 'bnv-backdrop',
           className: 'bnv-backdrop',

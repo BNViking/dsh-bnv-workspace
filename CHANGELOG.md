@@ -2,6 +2,21 @@
 
 Формат — [Keep a Changelog](https://keepachangelog.com/ru/1.0.0/), версии — [Semantic Versioning](https://semver.org/lang/ru/).
 
+## [1.8.0] — 2026-12-12
+
+### Добавлено
+
+- В «Общих» появился компактный блок **«Темы»**: выпадающий список (встроенные **Светлая** и **Тёмная** + сохранённые темы) и четыре иконки справа — **импорт, экспорт, сохранить, удалить**. Сохранение спрашивает имя; при совпадении предлагает заменить или отменить; удаление текущей темы — с подтверждением.
+- Тема хранит **только** общие настройки чатов и проектов (регистр, шрифт, толщина, цвет, размер, интервал, отступ). Стиль выбранного чата, иконки, цвета отдельных строк и общие настройки в тему не попадают.
+- Тема также хранит **фон бокового меню** (цвет и прозрачность). «Светлая» ставит светлый фон и тёмный текст, «Тёмная» — чёрный фон и светлый текст, сохраняя остальные текущие настройки шрифта.
+- В «Общих» появился **«Основной цвет»** — общий цвет иконок и текста сайдбара, которые не являются названиями чатов/проектов (верхняя строка, «Проекты», поиск/сортировка/создание, время, нижние подписи). Он входит в тему: «Светлая» ставит тёмный основной цвет, «Тёмная» — светлый.
+- При первом запуске этой версии текущие настройки шрифта (семейство, размер, регистр, толщина, интервал, отступ) сохраняются в темы **«Светлая»** и **«Тёмная»**; у «Светлой» фон светлый и тёмные имя/основной цвет, у «Тёмной» — чёрный фон и светлые имя/основной цвет. Снимки хранятся в `themes.v1` и переживают перезагрузку.
+- **Оформление выбранного чата** (`chatStyle`) тоже сохраняется в теме и в снимках «Светлая»/«Тёмная»: при применении темы выбранный стиль восстанавливается (или очищается, если в теме его нет).
+- В теме сохраняются **все параметры из «Общих»**: режим верхнего меню (`topbar`), отступ между строками (`rowGap`), фон сайдбара и прозрачность, основной цвет. При применении темы они восстанавливаются.
+- При загрузке этой версии «Светлая» один раз перезаписывается текущими настройками. Обновить снимок позже можно через «Сохранить» с именем **«Светлая»** или **«Тёмная»** — тогда обновится соответствующий встроенный пресет.
+- Добавлена встроенная тема **bnv** — снимок текущей схемы без принудительных цветов (стили, выбранный чат, верхнее меню, отступы, фон, основной цвет). Обновить её можно через «Сохранить» с именем **bnv**.
+- Экспорт — JSON `{ kind: "bnv-workspace-theme", version: 1, name, chat, project }`; импорт проверяет формат, версию, размер (≤64 КБ) и нормализует поля стиля. Лимит — 30 тем, имя до 40 символов.
+
 ## [1.7.3] — 2026-12-12
 
 ### Изменено
@@ -221,6 +236,7 @@
 
 ### English summary
 
+- **1.8.0** — added a compact **Themes** block in General: a dropdown (built-in Light/Dark/bnv plus saved themes) with import, export, save, and delete icon buttons; saving asks for a name and offers Replace/Cancel when it already exists; deleting the current theme asks for confirmation. A theme contains every Workspace setting: shared chat/project styles, the **selected-chat style**, topbar mode, row spacing, the sidebar background, and the **main color** for sidebar text/icons that are not chat/project names. On first run the current styles and General fields are snapshotted into Light (light background, dark names/main), Dark (black background, light names/main), and **bnv** (exact current scheme), and persist; `presetsVersion: 5` creates bnv and refreshes Light once. Saving with the name Light/Светлая, Dark/Тёмная, or bnv refreshes that built-in preset. Per-row icons and colors are excluded. Export is `{ kind: "bnv-workspace-theme", version: 1, name, chat, project, chatStyle, topbar, rowGap, sidebarColor, sidebarTransparency, mainColor }`; import validates format/version/size (≤64 KiB) and normalizes style fields. Limit: 30 themes, names up to 40 characters.
 - **1.7.3** — replaced the “Accent”/“Muted” color choices with **10 one-click preset swatches** (red, orange, yellow, green, teal, blue, violet, pink, light gray, white), available in every color setting; “DSH default” and the custom color input remain. Legacy accent/muted values migrate to blue/light gray.
 - **1.7.2** — fixed malformed emoji: HTML entities (`&zwj;`, `&hearts;`, `&diams;`, `&harr;`, `&copy;`, `&reg;`, `&trade;`, …) were kept literally; all 1639 icons are rebuilt with proper ZWJ sequences.
 - **1.7.1** — the emoji picker now contains all **1639 emoji** from the snipp.ru table, grouped into 11 localized sections (Smileys, Emotions, People, Animals, Nature, Food & drink, Travel & places, Activities & events, Objects, Symbols, Flags).

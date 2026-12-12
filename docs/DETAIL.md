@@ -34,19 +34,22 @@ The two dynamic registrations exist only while the compact top bar is selected; 
 One module-level store drives the UI:
 
 ```js
-{ styles, icons, itemColors, topbar, dialog, notice }
+{ styles, themes, icons, itemColors, topbar, dialog, notice }
 ```
 
 `useSnapshot()` subscribes components to `listeners`; every mutation goes through `update(patch)`. Persistence keys:
 
 | Key | Schema |
 |---|---|
-| `dsh.bnv-workspace.styles.v2` | `{ chat: Style, project: Style }`; `Style = { case, font, weight, color, colorCustom, size, tracking }` |
+| `dsh.bnv-workspace.styles.v2` | `{ chat: Style, project: Style }`; `Style = { case, font, weight, color, colorCustom, size, tracking, indent }` |
+| `dsh.bnv-workspace.themes.v1` | `{ version: 1, themes: [...], presets: { light: {...}, dark: {...}, bnv: {...} }, presetsVersion: 5 }`; max 30 themes |
 | `dsh.bnv-workspace.icons.v1` | `{ sessions: { id: 'builtin:star' \| 'data:…' }, projects: { … } }` |
 | `dsh.bnv-workspace.item-colors.v1` | `{ sessions: { id: '#rrggbb' }, projects: { … } }` |
-| `dsh.bnv-workspace.general.v2` | `{ topbar: 'compact' \| 'default' }` |
+| `dsh.bnv-workspace.general.v2` | `{ topbar, rowGap, sidebarColor, sidebarTransparency, mainColor }` |
 
 `font` is `none`, `mono`, `serif`, or `family:<installed family>`. Compact is the default when the key is absent.
+
+Themes contain the shared `chat`/`project` styles, the selected-chat style (`chatStyle`), `topbar`, `rowGap`, the sidebar background (`sidebarColor`, `sidebarTransparency`), and the main chrome color (`mainColor`). Applying a saved theme writes `styles.v2` through `saveStyles`, `selected-chat-style.v1` through `saveChatStyle`, the General fields through `saveTopbar`, `saveRowGap`, `saveSidebar`, and `saveMainColor`; built-in Light/Dark presets carry a snapshot of all of those (Light forces `#f5f5f5` + `#1f2937`, Dark forces `#000000` + `#e5e7eb`). On first run the current styles and General fields are snapshotted into `presets.light`, `presets.dark`, and (without forced colors) `presets.bnv`; `presetsVersion: 5` creates the bnv preset from the current scheme and refreshes Light once from the current settings. Saving a theme named `Light`/`Светлая`, `Dark`/`Тёмная`, or `bnv` refreshes that built-in preset from the current settings instead of adding a user theme. `icons.v1` and `item-colors.v1` are untouched. `mainColor` scopes `--dsw-alias-label-primary/secondary/tertiary` to the sidebar root through generated CSS. Export JSON is `{ kind: 'bnv-workspace-theme', version: 1, name, chat, project, chatStyle, topbar, rowGap, sidebarColor, sidebarTransparency, mainColor }`; import is size-limited to 64 KiB and normalizes each style through `normalizeStyle`.
 
 ## CSS pipeline
 
