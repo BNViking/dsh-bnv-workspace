@@ -1,6 +1,6 @@
 {
   "name": "@bnviking/dsh-bnv-workspace",
-  "version": "1.8.0",
+  "version": "1.8.1",
   "description": "Turns the DeepSeek Harness sidebar into a tidy workspace with styled names, per-row icons and colors, a compact top bar, and truly permanent chat and project deletion.",
   "license": "MIT",
   "author": "BNViking",
@@ -18,7 +18,8 @@
     "access": "public"
   },
   "engines": {
-    "node": ">=20"
+    "node": ">=20",
+    "dsh": "^0.3.0-rc.3"
   },
   "type": "module",
   "exports": {

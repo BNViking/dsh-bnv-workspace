@@ -1012,8 +1012,8 @@ window.__ModuleLoader__.load({
         }
         if (rules.length === 0) return rowRules.join('')
         const selector = scope === 'chat'
-          ? '[data-row-key^="session:"] > span:nth-child(2)'
-          : '[data-row-key^="workspace:"] > span:nth-child(3)'
+          ? '[data-row-key^="session:"] > span:nth-child(2) > span'
+          : '[data-row-key^="workspace:"] > span:nth-child(3) > span'
         const iconSelector = scope === 'chat'
           ? '[data-row-key^="session:"] > span:first-child'
           : '[data-row-key^="workspace:"] > span:first-child'
@@ -1079,7 +1079,7 @@ window.__ModuleLoader__.load({
       const tracking = style.tracking === 'narrow' ? '-0.02em' : style.tracking === 'wide' ? '0.04em' : 'normal'
       return `[data-row-key="session:${id}"] > span:first-child{color:${color}}`
         + `[data-row-key="session:${id}"] [data-session-schedule-mark]{color:${color} !important}`
-        + `[data-row-key="session:${id}"] > span:nth-child(2){`
+        + `[data-row-key="session:${id}"] > span:nth-child(2) > span{`
         + `text-transform:${transform};font-family:${family};font-weight:${weight};`
         + `color:${color};font-size:${Number.isFinite(size) ? size : 100}%;letter-spacing:${tracking}}`
     }
@@ -1090,12 +1090,12 @@ window.__ModuleLoader__.load({
         if (!/^[A-Za-z0-9_-]+$/.test(id) || !/^#[0-9a-f]{6}$/i.test(String(color))) continue
         rules.push(`[data-row-key="session:${id}"]>span:first-child{color:${color}}`)
         rules.push(`[data-row-key="session:${id}"] [data-session-schedule-mark]{color:${color} !important}`)
-        rules.push(`[data-row-key="session:${id}"]>span:nth-child(2){color:${color}}`)
+        rules.push(`[data-row-key="session:${id}"]>span:nth-child(2)>span{color:${color}}`)
       }
       for (const [id, color] of Object.entries(itemColors.projects)) {
         if (!/^[A-Za-z0-9_-]+$/.test(id) || !/^#[0-9a-f]{6}$/i.test(String(color))) continue
         rules.push(`[data-row-key="workspace:${id}"]>span:first-child{color:${color}}`)
-        rules.push(`[data-row-key="workspace:${id}"]>span:nth-child(3){color:${color}}`)
+        rules.push(`[data-row-key="workspace:${id}"]>span:nth-child(3)>span{color:${color}}`)
       }
       return rules.join('')
     }

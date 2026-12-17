@@ -2,6 +2,14 @@
 
 Формат — [Keep a Changelog](https://keepachangelog.com/ru/1.0.0/), версии — [Semantic Versioning](https://semver.org/lang/ru/).
 
+## [1.8.1] — 2026-12-17
+
+### Совместимость с DSH 0.3.0-rc.3
+
+- Проверены слоты, host-сервисы (`commands`, `sessionPersistence`, `workspaceRegistry`) и CSS-селекторы: плагин загружается и активен, удаление и настройки доступны.
+- Исправлен **размер имён**: в DSH 0.3 текст названия обёрнут во внутренний span (`MarqueeText` у чатов, `.title` внутри `projectText` у проектов), который задаёт свой `font-size: 14px`. Стили размера теперь нацелены на внутренний span, поэтому ползунок «Размер» снова работает (проверено: 130 % → 18.2 px у чатов и проектов).
+- В `engines.dsh` добавлено `^0.3.0-rc.3`, чтобы DSH явно проверял совместимость версии.
+
 ## [1.8.0] — 2026-12-12
 
 ### Добавлено
@@ -236,6 +244,7 @@
 
 ### English summary
 
+- **1.8.1** — DSH 0.3.0-rc.3 compatibility: slot/host-service/CSS checks passed; name font size now targets the inner title span introduced with MarqueeText (`130%` → `18.2px` for chats and projects); `engines.dsh` is `^0.3.0-rc.3`.
 - **1.8.0** — added a compact **Themes** block in General: a dropdown (built-in Light/Dark/bnv plus saved themes) with import, export, save, and delete icon buttons; saving asks for a name and offers Replace/Cancel when it already exists; deleting the current theme asks for confirmation. A theme contains every Workspace setting: shared chat/project styles, the **selected-chat style**, topbar mode, row spacing, the sidebar background, and the **main color** for sidebar text/icons that are not chat/project names. On first run the current styles and General fields are snapshotted into Light (light background, dark names/main), Dark (black background, light names/main), and **bnv** (exact current scheme), and persist; `presetsVersion: 5` creates bnv and refreshes Light once. Saving with the name Light/Светлая, Dark/Тёмная, or bnv refreshes that built-in preset. Per-row icons and colors are excluded. Export is `{ kind: "bnv-workspace-theme", version: 1, name, chat, project, chatStyle, topbar, rowGap, sidebarColor, sidebarTransparency, mainColor }`; import validates format/version/size (≤64 KiB) and normalizes style fields. Limit: 30 themes, names up to 40 characters.
 - **1.7.3** — replaced the “Accent”/“Muted” color choices with **10 one-click preset swatches** (red, orange, yellow, green, teal, blue, violet, pink, light gray, white), available in every color setting; “DSH default” and the custom color input remain. Legacy accent/muted values migrate to blue/light gray.
 - **1.7.2** — fixed malformed emoji: HTML entities (`&zwj;`, `&hearts;`, `&diams;`, `&harr;`, `&copy;`, `&reg;`, `&trade;`, …) were kept literally; all 1639 icons are rebuilt with proper ZWJ sequences.
