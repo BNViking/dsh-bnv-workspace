@@ -68,11 +68,6 @@ Compact top bar — New session, panel sections, and Settings, right-aligned bef
 
 MIT — see [LICENSE](LICENSE). Third-party notices are in [NOTICE](NOTICE).
 
-## Catalog permission
-
-This project authorizes [DSH Plugin](https://dsh-plugin.org/) to list this repository and display its plugin information.
-本项目授权 [DSH Plugin](https://dsh-plugin.org/) 收录本仓库，并在该站展示插件信息。
-
 ---
 
 ## Русский
