@@ -50,7 +50,7 @@ Compact top bar — New session, panel sections, and Settings, right-aligned bef
 
 ## Compatibility
 
-- DeepSeek Harness **0.3.0-rc.3** (`engines.dsh: ^0.3.0-rc.3`) with the Web client, JSONL session persistence, the workspace registry, and the commands service. Tested on Windows; other desktop platforms are expected but not verified.
+- DeepSeek Harness **0.3.0-rc.5** (`engines.dsh: ^0.3.0-rc.3`) with the Web client, JSONL session persistence, the workspace registry, and the commands service. Tested on Windows; other desktop platforms are expected but not verified.
 - Node.js **20 or newer** for the Host half (DSH ships its own runtime).
 - Local Font Access API is optional: when the browser does not grant it, a common-font fallback list is used.
 - The plugin depends on DSH internal slot names, `data-row-key` attributes, and a few CSS hooks; a DSH update can break the presentation until the selectors are adjusted.
@@ -121,7 +121,7 @@ plugin_manager action=install_bundle target="@bnviking/dsh-bnv-workspace"
 
 ## Совместимость
 
-- DeepSeek Harness **0.3.0-rc.3** (`engines.dsh: ^0.3.0-rc.3`) с Web-клиентом, JSONL-хранилищем сессий, реестром проектов и сервисом команд. Проверено на Windows; другие настольные платформы ожидаются, но не проверялись.
+- DeepSeek Harness **0.3.0-rc.5** (`engines.dsh: ^0.3.0-rc.3`) с Web-клиентом, JSONL-хранилищем сессий, реестром проектов и сервисом команд. Проверено на Windows; другие настольные платформы ожидаются, но не проверялись.
 - Node.js **20 или новее** для Host-половины (DSH использует свой рантайм).
 - Local Font Access API опционален: если браузер не даёт доступ, используется резервный список шрифтов.
 - Плагин опирается на внутренние имена слотов DSH, атрибуты `data-row-key` и несколько CSS-хуков; обновление DSH может сломать оформление до правки селекторов.
